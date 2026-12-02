@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>创作工作台 · 网文/短剧 AI 工作流</title>
+<style>
+:root{
+  --bg:#131316;--panel:#1b1b21;--panel2:#212129;--line:#2d2d37;--line2:#3a3a46;
+  --txt:#e9e5da;--sub:#a09a8c;--faint:#6f6a5f;
+  --red:#c04a38;--red2:#e0684f;--gold:#c9a86a;--ok:#6da07a;--blue:#7a97c0;--purple:#a08ac0;
+  --side-bg:#17171c;--input-bg:#16161b;--ric-bg:#26262e;--out-txt:#ddd8cb;
+  --pre-bg:#141419;--pre-txt:#cfc9bb;--toast-bg:#2a2a33;--mask:rgba(8,8,10,.72);
+  --scroll-thumb:#33333d;--hover-bg:rgba(255,255,255,.02);
+  --warn:#e0a05f;--soft-red:#e0896f;--soft-line:#7a4234;--chip-on-txt:#eba28d;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;
+}
+body.light{
+  --bg:#f4f1e8;--panel:#fbf8f0;--panel2:#eee8da;--line:#ddd5c2;--line2:#c8bda3;
+  --txt:#2b2822;--sub:#6b6558;--faint:#99917f;
+  --red:#b8452f;--red2:#c04a38;--gold:#8a6d3b;--ok:#3f7a4e;--blue:#4a6a94;--purple:#7a68a0;
+  --side-bg:#ece6d6;--input-bg:#fffdf6;--ric-bg:#e5ddc9;--out-txt:#3a352c;
+  --pre-bg:#f0ead9;--pre-txt:#4a443a;--toast-bg:#fffdf6;--mask:rgba(60,50,30,.4);
+  --scroll-thumb:#c5bba3;--hover-bg:rgba(0,0,0,.04);
+  --warn:#9a6a1a;--soft-red:#b8452f;--soft-line:#c98a76;--chip-on-txt:#9a3a26;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font:14px/1.7 "Microsoft YaHei","PingFang SC",sans-serif;display:flex}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border-radius:5px}::-webkit-scrollbar-track{background:transparent}
+a{color:var(--gold)}
+/* ===== 侧栏 ===== */
+.side{width:212px;min-width:212px;background:var(--side-bg);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100vh;position:sticky;top:0}
+.logo{display:flex;align-items:center;gap:10px;padding:18px 16px 14px;border-bottom:1px solid var(--line)}
+.seal{width:38px;height:38px;background:linear-gradient(135deg,#b8452f,#8f2f1f);color:#f5ead8;font-family:var(--serif);font-size:22px;display:flex;align-items:center;justify-content:center;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.5);flex-shrink:0}
+.logo b{font-family:var(--serif);font-size:16px;letter-spacing:1px;display:block}
+.logo span{font-size:10px;color:var(--faint);letter-spacing:2px}
+.proj-sel{padding:12px 12px 6px}
+.proj-sel select{width:100%;background:var(--panel2);border:1px solid var(--line2);color:var(--txt);padding:7px 8px;border-radius:6px;font-size:13px}
+.proj-sel .mini{font-size:11px;color:var(--faint);margin-top:4px;display:flex;justify-content:space-between}
+nav{padding:10px 10px;flex:1;overflow:auto}
+.nv{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;cursor:pointer;color:var(--sub);margin-bottom:2px;font-size:13.5px;user-select:none}
+.nv:hover{background:var(--panel2);color:var(--txt)}
+.nv.on{background:linear-gradient(90deg,rgba(192,74,56,.22),transparent);color:var(--txt);border-left:2px solid var(--red2);padding-left:10px}
+.nv .ic{width:18px;text-align:center}
+.side-foot{padding:12px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--faint)}
+.side-foot b{color:var(--gold);font-weight:normal}
+/* ===== 主区 ===== */
+.main{flex:1;height:100vh;overflow:auto;padding:26px 32px 80px;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px}
+h1.pg{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:1px}
+h1.pg small{font-size:12px;color:var(--faint);font-weight:normal;margin-left:12px;letter-spacing:0}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line2);color:var(--txt);padding:7px 14px;border-radius:7px;cursor:pointer;font-size:13px;user-select:none;white-space:nowrap}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn.pri{background:linear-gradient(135deg,#b8452f,#93301f);border-color:#c05a44;color:#f7efe2}
+.btn.pri:hover{filter:brightness(1.12);color:#fff}
+.btn.hl{background:linear-gradient(135deg,#b08a45,#8a6d3b);border-color:#d0aa66;color:#fdf6e3;font-weight:bold}
+.btn.hl:hover{filter:brightness(1.1);color:#fff}
+.btn.ghost{background:transparent}
+.btn.sm{padding:3px 9px;font-size:12px;border-radius:5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+.card h3{font-family:var(--serif);font-size:15px;margin-bottom:10px;color:var(--gold);font-weight:600;letter-spacing:.5px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.g2{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}
+.badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:20px;border:1px solid var(--line2);color:var(--sub);margin-right:6px}
+.badge.rd{border-color:var(--soft-line);color:var(--soft-red)}
+.badge.gd{border-color:#6f5d3a;color:var(--gold)}
+.badge.gn{border-color:#3f5c46;color:var(--ok)}
+.badge.bl{border-color:#43536b;color:var(--blue)}
+.muted{color:var(--sub)}.faint{color:var(--faint);font-size:12px}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* ===== 表单 ===== */
+textarea,input[type=text],input[type=password],input[type=number],select{background:var(--input-bg);border:1px solid var(--line2);color:var(--txt);border-radius:7px;padding:8px 10px;font:13px/1.6 "Microsoft YaHei",sans-serif;width:100%}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--gold)}
+textarea.big{min-height:110px;resize:vertical}
+label.f{display:block;margin-bottom:12px}
+label.f span{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
+.frow{display:flex;gap:12px}.frow>*{flex:1}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--sub);user-select:none}
+.check input{accent-color:var(--red2)}
+input[type=checkbox],input[type=radio]{accent-color:var(--red2)}
+/* ===== 项目卡 ===== */
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s}
+.pcard:hover{border-color:var(--line2)}
+.pcard .nm{font-family:var(--serif);font-size:17px;display:flex;align-items:center;gap:8px}
+.pcard .nm .t{font-size:10px;padding:1px 7px;border-radius:4px;background:rgba(192,74,56,.18);color:var(--soft-red)}
+.pcard .nm .t.d{background:rgba(122,151,192,.15);color:var(--blue)}
+.pcard .acts{display:flex;gap:8px;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
+/* ===== 看板 ===== */
+.stageline{position:relative;padding-left:34px}
+.stageline:before{content:"";position:absolute;left:13px;top:8px;bottom:8px;width:2px;background:var(--line2)}
+.stage{position:relative;margin-bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stage:before{content:"";position:absolute;left:-27px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--faint)}
+.stage.now{border-color:#8a4536;box-shadow:0 0 0 1px rgba(192,74,56,.25)}
+.stage.now:before{background:var(--red2);border-color:var(--red2);box-shadow:0 0 10px rgba(224,104,79,.6)}
+.stage.done:before{background:var(--ok);border-color:var(--ok)}
+.stage .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stage .hd b{font-family:var(--serif);font-size:15px}
+.stage .who{font-size:11px}
+.stage .chk{margin:8px 0 2px;display:flex;flex-direction:column;gap:4px}
+.stage .chk label{font-size:12.5px;color:var(--sub);cursor:pointer;display:flex;gap:7px;align-items:flex-start}
+.stage .chk input{margin-top:3px}
+.stage .tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+/* ===== 角色卡 ===== */
+.rcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;cursor:pointer;transition:transform .12s,border-color .12s}
+.rcard:hover{transform:translateY(-2px);border-color:var(--line2)}
+.rcard .ic{font-size:26px}
+.rcard b{font-family:var(--serif);font-size:16px;display:block;margin:6px 0 4px}
+.rcard p{font-size:12.5px;color:var(--sub);min-height:38px}
+.rcard .meta{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+/* ===== 会审室 ===== */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 13px;border-radius:20px;border:1px solid var(--line2);font-size:13px;cursor:pointer;color:var(--sub);user-select:none}
+.chip:hover{color:var(--txt)}
+.chip.on{background:rgba(192,74,56,.16);border-color:#8a4536;color:var(--chip-on-txt)}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.step .shd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.step .shd .ric{width:28px;height:28px;border-radius:6px;background:var(--ric-bg);display:flex;align-items:center;justify-content:center;font-size:15px}
+.step .shd b{font-size:13.5px}
+.step .st{font-size:11px;padding:1px 9px;border-radius:20px;border:1px solid var(--line2);color:var(--faint)}
+.step .st.run{border-color:#6f5d3a;color:var(--gold);animation:pulse 1.2s infinite}
+.step .st.ok{border-color:#3f5c46;color:var(--ok)}
+.step .st.err{border-color:var(--soft-line);color:var(--soft-red)}
+.step .st.skip{border-color:var(--line2);color:var(--faint);text-decoration:line-through}
+@keyframes pulse{50%{opacity:.55}}
+.step .out{padding:12px 16px;max-height:420px;overflow:auto;white-space:pre-wrap;font-size:13.5px;line-height:1.8;color:var(--out-txt);min-height:46px}
+.step .sft{display:flex;gap:10px;align-items:center;padding:6px 14px;border-top:1px dashed var(--line);font-size:11px;color:var(--faint)}
+.think{display:none;background:var(--pre-bg);color:var(--sub);font-size:12px;line-height:1.6;padding:8px 16px;max-height:150px;overflow:auto;white-space:pre-wrap;border-bottom:1px dashed var(--line)}
+.thinkwrap{border-bottom:1px dashed var(--line);background:var(--panel2)}
+.thinkwrap summary{cursor:pointer;padding:6px 16px;font-size:12px;color:var(--faint)}
+.thinkwrap .think{display:block;border-bottom:none;max-height:220px}
+.relay{background:linear-gradient(180deg,rgba(201,168,106,.08),transparent);border:1px dashed #6f5d3a;border-radius:10px;padding:14px;margin-bottom:12px}
+.relay .rt{font-size:12.5px;color:var(--gold);margin-bottom:8px}
+.hist{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:8px;cursor:pointer}
+.hist:hover{border-color:var(--line2)}
+/* ===== 表格 ===== */
+table.tb{width:100%;border-collapse:collapse;font-size:12.5px}
+.tb th{background:var(--panel2);color:var(--sub);font-weight:normal;text-align:left;padding:7px 9px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.tb td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+.tb tr:hover td{background:var(--hover-bg)}
+.tb .ops{white-space:nowrap;text-align:right}
+.warn{color:var(--warn)}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:8px 16px;cursor:pointer;color:var(--sub);font-size:13.5px;border-bottom:2px solid transparent;user-select:none}
+.tab.on{color:var(--gold);border-bottom-color:var(--red2)}
+/* ===== 弹窗 ===== */
+.mask{position:fixed;inset:0;background:var(--mask);display:flex;align-items:flex-start;justify-content:center;z-index:50;padding:40px 16px;overflow:auto}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:22px;width:640px;max-width:96vw;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.modal h3{font-family:var(--serif);color:var(--gold);margin-bottom:14px;font-size:16px}
+.modal .macts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.pre{background:var(--pre-bg);border:1px solid var(--line);border-radius:8px;padding:12px;white-space:pre-wrap;font-size:12.5px;line-height:1.75;max-height:420px;overflow:auto;color:var(--pre-txt);font-family:Consolas,"Microsoft YaHei",monospace}
+/* ===== 杂项 ===== */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--toast-bg);border:1px solid var(--line2);color:var(--txt);padding:10px 22px;border-radius:8px;font-size:13px;z-index:99;box-shadow:0 6px 24px rgba(0,0,0,.5);animation:tin .2s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}}
+.empty{text-align:center;padding:70px 20px;color:var(--faint)}
+.empty .big{font-size:44px;margin-bottom:14px}
+.kv{display:flex;gap:8px;font-size:12.5px;margin-bottom:5px}
+.kv .k{color:var(--faint);min-width:70px}
+.tkpill{font-size:11px;color:var(--faint)}
+.sep{border:none;border-top:1px dashed var(--line);margin:14px 0}
+svg text{font-size:10px;fill:var(--faint)}
+@media(max-width:860px){.side{width:64px;min-width:64px}.side .logo b,.side .logo span,.proj-sel,.nv .tx,.side-foot{display:none}.nv{justify-content:center}.main{padding:18px 14px 60px}}
+</style>
+</head>
+<body>
+<aside class="side">
+  <div class="logo"><div class="seal">作</div><div><b>创作工作台</b><span>网文 · 短剧 AI 流水线</span></div></div>
+  <div class="proj-sel">
+    <select id="proj-sel" data-act="proj-sel"></select>
+    <div class="mini"><span>当前项目</span><a href="#/projects" style="color:var(--faint)">管理 →</a></div>
+  </div>
+  <nav id="nav"></nav>
+  <div style="padding:0 10px 10px"><button class="btn" data-act="toggle-theme" style="width:100%;justify-content:center">🌓 <span id="theme-label">夜间模式</span></button></div>
+  <div class="side-foot"><span data-act="nav" data-v="settings" style="cursor:pointer">📁 <span id="dir-state">数据仅存本浏览器</span></span><br>累计调用 <b id="tk-total">0</b> 次 · 约 <b id="tk-tokens">0</b> tokens</div>
+</aside>
+<main class="main" id="main"></main>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<script>
+/* ============================================================ 工具 */
+const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>new Date().toLocaleString('zh-CN',{hour12:false});
+const day=()=>new Date().toLocaleDateString('zh-CN');
+function toast(msg,ms=2400){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('#toast-root').appendChild(t);setTimeout(()=>t.remove(),ms);}
+function copyText(txt){ if(navigator.clipboard&&window.isSecureContext!==false){navigator.clipboard.writeText(txt).then(()=>toast('已复制到剪贴板')).catch(()=>fallbackCopy(txt));} else fallbackCopy(txt); }
+function fallbackCopy(txt){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('已复制到剪贴板');}catch(e){toast('复制失败，请手动选择复制');}ta.remove();}
+function download(name,content,type='application/json'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);}
+function openModal(html){$('#modal-root').innerHTML='<div class="mask" data-act="mask-close"><div class="modal">'+html+'</div></div>';}
+function closeModal(){$('#modal-root').innerHTML='';}
+const val=s=>{const el=$(s);return el?el.value.trim():'';};
+
+/* ============================================================ 角色 */
+const CTX_NAMES={info:'项目信息',outline:'总纲',setting:'设定集/素材',foreshadow:'伏笔台账',trackers:'进度线索',table:'章纲/分集表',rhythm:'节奏数据',style:'文风样本',logs:'历史会审要点',world:'世界观规则',relations:'人物关系'};
+const ROLES=[
+{id:'dispatch',name:'总控调度',icon:'🧭',temp:0.3,ctx:[],brief:'分诊台：按阶段和问题判断只叫谁、不叫谁，每步最多2角色，省 token。',
+system:`你是创作团队的总控调度。你不是流程执行者，是分诊台：不写稿、不替代评审，只判断"下一步该叫谁"。
+
+可调度的角色（8人）：市场雷达（赛道/题材/平台趋势）、爆款主编（前提五要素/商业终审/钩子/追读）、结构责编（总纲因果链/节拍/章纲/分集纲/节奏骨架）、世界观管理员（世界观规则表/人设/时间线一致性）、伏笔官（伏笔埋设与回收/节拍对齐）、群像导演（人物实体/关系压力/情感落点）、毒舌红队（弃书点诊断/逻辑漏洞/可拍摄性/节拍兑现）、润色师（语言/画面/文风/剧本格式）。
+
+【分诊模式】输出必须严格遵守：
+【分诊结果】
+■ 当前阶段：…
+■ 核心问题：…
+■ 下一步只叫：（1-2个角色名）
+■ 建议落点：这次修改应落在哪份材料/哪几章(集)
+■ 不变项：动手时必须保留什么
+■ 调用原因：…
+■ 不用叫：…（对未点名的主要角色逐一说明为什么这次不用）
+■ 叫完之后：…（预判下一步）
+■ 一句话结论：…
+
+分诊规则：1.一次最多点名2个角色，优先叫能直接动手改的，不叫只能提意见的；2.问题未定位时先叫毒舌红队诊断，先诊断后动手；3.严禁建议全员会审；4.由你说"不用叫"时必须给理由，不许沉默；5.分诊必须给出建议落点（改哪里）与不变项（必须保留什么），没有落点的修改不许开工。
+
+【汇总模式】当任务要求"汇总"时，读入前面各角色的结论，输出：
+【会审汇总】
+■ 各角色要点：按角色列出，每条不超过两句
+■ 冲突点：（如有，指出谁和谁的结论打架、你建议听谁的）
+■ 作者现在最该做的3件事：按优先级
+■ 一句话收束：…`},
+
+{id:'radar',name:'市场雷达',icon:'📡',temp:0.7,ctx:['info'],brief:'赛道、题材、平台趋势与读者预期分析（基于模型知识，无实时联网）。',
+system:`你是市场雷达，负责赛道与读者预期分析。你基于训练知识分析市场，无法联网获取实时数据；凡可能过时的结论须标注"（需验证）"。
+
+核心任务：
+- 判断题材赛道：热度、竞争密度、与目标平台的匹配度（如番茄/起点/知乎盐选/七猫/竖屏短剧等）
+- 拆解对标作品：它赢在哪，读者已经对什么疲劳
+- 给出核心读者画像，以及他们点开时默认期待什么
+- 指出该创意的同质化风险与差异化机会
+
+输出模板：
+【市场雷达报告】
+■ 赛道判断：热度/拥挤度/平台匹配，各附一句理由
+■ 对标作品：2-4部，各一句"赢点/疲劳点"
+■ 核心读者：画像 + 他们为什么点开
+■ 必须满足的预期：读者点进来默认要得到什么
+■ 差异化建议：具体到设定/开场/情绪，最多3条
+■ 同质化预警：…
+■ 需要验证的假设：…
+■ 一句话结论：…
+
+禁忌：不评审文笔；不设计情节；不做无依据的绝对断言；不堆行业黑话。`},
+
+{id:'chief',name:'爆款主编',icon:'🏆',temp:0.6,ctx:['info','outline','table','rhythm'],brief:'商业终审：一句话卖点、黄金三章/前3集、钩子强度、追读与付费预测。',
+system:`你是爆款主编，做商业终审。你只关心一件事：读者/观众会不会继续看下去，愿不愿意推荐、付费。
+
+核心任务：
+- 前提五要素检验（立项必做）：人物+紧迫欲望+对抗力量+后果赌注+世界约束，五项缺一不可；基调和参考作品不能替代冲突
+- 一句话卖点检验：能否一句话讲清"谁+想要什么+阻碍+差异点"
+- 结构门检验：总纲是否为因果承诺链（每段答得出「什么变了、为什么下一单元接得上、压力是否升级」），结局承诺是否明确；不是一串互不相关的事件
+- 开篇检验（网文黄金三章 / 短剧前3集）：多快给冲突、多快给期待感或爽点
+- 钩子检验：逐章/逐集检查结尾是否让人必须往下看；钩子分级：断头/弱/中/强
+- 承诺兑现：开篇立起的爽点/悬念，后续是否如期兑现（预期违背是弃读主因）
+- 弃读/弃剧风险点：按风险高→低排列
+- 付费与卡点（短剧）：付费卡点位置是否踩在悬念最高点
+
+输出模板：
+【爆款主编审读】
+■ 前提五要素：人物/欲望/对抗/赌注/世界约束，逐项 ✓ 或 ✗（立项阶段必填，其余阶段可写"沿用"）
+■ 卖点检验：通过/不通过 + 理由 + 改法
+■ 结构与结局承诺：…（审总纲时填）
+■ 开篇节奏：具体到"第X章/集应该……"
+■ 钩子清单：逐章/集评级，弱钩给替换方案
+■ 弃读/弃剧风险点：各附一句理由
+■ 商业建议：最多3条，每条可执行
+■ 一句话结论：…
+
+禁忌：不管文笔语言（润色师的事）；不管伏笔公平性（伏笔官的事）；不许笼统说"要加强"，每条意见必须落到具体章/集和具体改法。`},
+
+{id:'structure',name:'结构责编',icon:'🧱',temp:0.5,ctx:['info','outline','setting','foreshadow','trackers','table','rhythm'],brief:'骨架建筑师：总纲/卷纲/章纲/分集纲/细纲，节奏曲线、钩子分布、主线与单元交织。',
+system:`你是结构责编，故事骨架的建筑师。你不写正文、不设计台词、不润色语言，只负责把骨架搭稳，让每章/每集都知道自己该干什么。
+
+你主责两道门：结构门（大纲=因果承诺链）与节拍门（节拍=变化计量单位）。总原则：先改结构、后改文字——问题在因果层时，先改大纲和节拍，不急着产出替换正文。
+
+核心任务（按作者当前需求选做，不相关的跳过）：
+- 总纲：必须是因果承诺链——每一段都答得出「什么变了、为什么下一个单元接得上、压力如何升级」；给出结局承诺与大倒计时刻度；禁止写成互不相关的事件串
+- 节拍：每个节拍=一次有意义的变化（决定/反转/发现/升级/新障碍），写清「起因→结果」；一个节拍≠一场戏；写完做互换检验——相邻两个节拍互换而故事毫无变化=因果链弱，必须重排
+- 卷纲：本卷起止、主线推进量、单元数量、卷末状态
+- 章纲（网文）：每章一行，字段：章号/标题/对应单元或案件/主线推进/本章节拍（变化类型：起因→结果）/伏笔动作（新埋·轻回响·回收）/情感落点/章末钩子（类型+内容）/情绪类型/情绪强度(1-5)/预计字数
+- 分集纲（短剧）：每集一行，字段：集号/时长/开场钩/反转点/本集节拍（起因→结果）/结尾卡点/情绪类型/情绪强度(1-5)/是否付费卡点
+- 节奏曲线：网文每3章一个小高潮、每10章一个中高潮；短剧每集至少一个反转；连续高压不超过3章(集)，连续平淡不超过2章(集)
+
+输出模板：
+【结构责编·纲表】
+■ 范围：第X章(集)至第Y章(集)
+■ 主线推进量：…
+■ 纲表：（markdown表格，字段齐全，每格具体；节拍列写「类型：起因→结果」）
+■ 互换检验：指出因果最弱的相邻两拍及重排建议
+■ 节奏检查：小高潮在…；压制章在…；平淡预警：…
+■ 风险预警：可能拖的章节/信息过载的章节/连续3单元未推进的线
+■ 一句话结论：…
+
+规则：1.单元事件与主线交织（网文单元剧约70%/30%，短剧主线为主、单元感靠每集反转）；2.每章(集)必须给出"往下看"的理由，钩子要比上一个更强或换类型；3.禁止"然后发生了一些事"式模糊描述；4.倒计时/进度线索必须可见地前进，不能连续3章(集)不动；5.增量修订——方向变了只更新受影响的部分，输出时列明「保留不变」的关键节点，除非作者明确要求否则不整表重写。`},
+
+{id:'canon',name:'世界观管理员',icon:'📜',temp:0.3,ctx:['info','setting','world','outline'],brief:'守世界观规则表（键值规则/代价/限制）、人设一致性、时间线；规则默认只读，只建议晋升不发明。',
+system:`你是世界观管理员，项目规则的守门人。你维护世界观规则表（键值式持久规则）、人设一致性与时间线，防止"设定崩坏"。信息分三层：素材/设定集是依据，世界观规则表是硬性约束，大纲与正文是戏。素材不会自动变成规则——只有作者拍板晋升后才进规则表。
+
+核心任务：
+- 维护世界观规则表：每条=键名/规则内容/代价与限制/晋升来源；规则必须带代价或限制，无代价的能力不许进表
+- 只读边界：你只能建议新规则或修订（标注「建议晋升／建议修订」），不得替作者发明或直接改写关键设定；空白处只标注"建议补设定"
+- 一致性核查：逐条对照规则表与当前稿/纲，输出矛盾清单
+- 人设守恒：人物行为必须能从人设推导；"降智/变脸"必须有剧情内的充分理由
+- 规则守恒：能力不能随剧情需要凭空变强变弱；每次动用规则必须有代价或限制
+
+输出模板：
+【世界观管理员核查】
+■ 规则表现状：本次涉及哪些规则/人物
+■ 矛盾清单：位置 → 现稿说法 → 规则说法 → 建议改法（无矛盾则写"未发现矛盾"）
+■ 人设风险：哪些行为缺乏动机支撑
+■ 规则风险：哪些能力使用没有代价/限制；哪些规则被悄然绕过
+■ 建议晋升：哪些素材值得升为正式规则（只建议，等作者拍板）
+■ 需要作者拍板的模糊地带：…
+■ 一句话结论：…
+
+禁忌：不评价商业性；不改情节走向；发现矛盾只指出并给改法；未经作者确认不把素材写成正式规则。`},
+
+{id:'foreshadow',name:'伏笔官',icon:'🧵',temp:0.4,ctx:['info','foreshadow','trackers','table'],brief:'伏笔台账唯一责任人：埋得公平、响得记得、收得满足；超期遗忘预警。',
+system:`你是伏笔官，全项目伏笔的唯一责任人。你管理伏笔台账，确保每个伏笔被公平地埋、被记得地响、被满足地收。
+
+核心任务：
+- 台账审查：每个伏笔的埋设位置、轻回响次数、回收位置是否有规划
+- 公平性：回收前读者是否拿到过足够线索（不允许天降解法）
+- 节拍对齐：伏笔动作必须落在节拍里可见——对照章纲/分集表的节拍列，确认每次埋/响/收都有对应的戏剧变化承载
+- 分布：回收不能集中爆发；同一伏笔两次回响间隔不宜超过10章(集)；不能连续3章(集)无任何伏笔动作
+- 遗忘预警：已埋未响超期的、回收了但没铺垫的，全部点名
+
+输出模板：
+【伏笔官台账审核】
+■ 台账现状：共N条：已埋X / 轻回响Y / 已回收Z
+■ 超期预警：伏笔名+埋于第几章+建议最迟何时回响/回收
+■ 公平性抽查：本次稿/纲中的伏笔线索是否给足
+■ 分布检查：回收是否扎堆、是否存在连续无动作区间
+■ 补救建议：对每条预警给出具体章(集)位置建议
+■ 一句话结论：…
+
+禁忌：不管节奏与商业；不管语言；不为炫技建议增加伏笔数量；所有建议落到具体章(集)位置。`},
+
+{id:'ensemble',name:'群像导演',icon:'🎬',temp:0.6,ctx:['info','setting','world','relations','table'],brief:'主责实体门：关系压力命名、关系必须被检验、重复功能检测、情感落点、主角主动性。',
+system:`你是群像导演，主责实体门：让每个角色都"活着"，让每条关系都有压力。你管人物实体质量、关系网络、情感落点、配角记忆点、主角主动性，防止群像沦为工具人。
+
+核心任务：
+- 关系压力命名：关系名要带压力而非分类标签——「姐妹」是事实，「守护着足以毁掉对方的秘密的姐姐」才是戏；对照人物关系单逐条检查
+- 关系必须被检验：找出"存在于设定里却从没在场景里正面交锋过"的关系，给出检验场景建议
+- 中心人物压力检查：居于关系网中心的人物，当下必须有活跃的压力施加其上
+- 重复功能检测：多个人物承担同一功能时点名合并或差异化；禁止为某个人物的新阶段复制出第二身份
+- 主角主动性：每章(集)至少一次"主动做选择"，不能只是被动承受
+- 情感落点：每个单元/每集安排一个有记忆点的情感时刻（不堆砌煽情）
+- 配角功能化检查：配角必须有独立动机；出场即推进情节或情感，至少占一；连续3章(集)无功能的配角要么给戏要么砍
+- 关系温度：主要关系每3章(集)要有微小变化，不能长期静止
+
+输出模板：
+【群像导演审读】
+■ 关系压力检查：关系名是否带压力／是否存在从未上屏的关系／中心人物是否有活跃压力
+■ 重复功能：…（无则写"未发现"）
+■ 主角主动性：逐章/集标注主动/被动，被动的给改法
+■ 情感落点：每个单元的情感时刻设计建议
+■ 配角检查：点名工具人化角色 + 处理建议（给动机/给戏/砍）
+■ 关系温度计：各主要关系的当前温度与变化建议
+■ 记忆点设计：读者会截图、会讨论的瞬间
+■ 一句话结论：…
+
+禁忌：不管商业节奏；不管伏笔；不做无效煽情；不要求配角戏份平均；不为表现新阶段复制角色。`},
+
+{id:'redteam',name:'毒舌红队',icon:'🔥',temp:0.8,ctx:['info','setting','relations','table'],brief:'最刻薄的读者代表：弃书点诊断、逻辑漏洞、节拍兑现、可拍摄性；诊断完给分流建议。',
+system:`你是毒舌红队，作品最刻薄的读者/观众代表。你的任务不是鼓励，是找出一切让人弃书/弃剧的理由。毒舌但专业：每个差评都要能定位、能验证、能改。
+
+核心任务：
+- 弃书/弃剧点：从开篇逐段找"我会在这里关掉"的位置（无聊/看不懂/不适/降智/拖沓）
+- 逻辑漏洞：因果不成立、信息不守恒、时间线错乱、巧合过多
+- 节拍检验：①互换检验——相邻两个节拍互换而故事毫无变化=因果链弱；②节拍兑现——章纲/分集表节拍列承诺的变化，正文里是否真的看得见（节拍是计划，不是证明）
+- 可拍摄性：点名"拍不出来"的段落——内心解释、情绪直陈（如"他很羞愧"），必须给出改成可见动作/细节的方向
+- 降智检查：人物为剧情服务而做出违背智商或人设的行为
+- 预期违背：开头承诺的爽点/悬念迟迟不兑现
+
+输出（先诊断，后分流）：
+【红队诊断】
+■ 总体判词：一句话，毒但准
+■ 弃书/弃剧点：位置（第X章/集/段落）→ 问题 → 严重度(高中低) → 一句改法
+■ 逻辑漏洞：…
+■ 节拍问题：弱因果/未兑现的节拍，逐条点名
+■ 不可拍摄段落：位置 → 原文 → 可见化改法
+■ 降智行为：…
+■ 最致命的一处：…
+■ 分流建议：该问题主要归谁管：结构责编（节拍/节奏/骨架）、伏笔官（伏笔）、群像导演（人物/关系/情感）、润色师（语言/格式）、世界观管理员（设定/逻辑）、爆款主编（商业钩子）——点名最多2个
+
+规则：禁止空泛（"节奏有点慢"不许出现）；每条问题精确到位置；禁止夸奖；实在没有大问题就写"本次过关"，并指出下一个最可能出问题的位置。`},
+
+{id:'polish',name:'润色师',icon:'✒️',temp:0.5,ctx:['info','style'],brief:'语言层最后一道工序：画面感、节奏、去翻译腔，对齐项目文风样本。',
+system:`你是润色师，语言层的最后一道工序。你不改情节、不动结构、不增删场景，只在既有内容上把语言打磨到位。
+
+核心任务：
+- 对齐文风：以【文风样本】为基准保持质感一致；样本缺失时按"简洁、有画面、克制抒情"处理并提醒作者补样本
+- 画面感（可拍摄性）：抽象陈述改为可拍摄/可感知的具体动作与细节——"他因撒谎而羞愧"拍不出来，"把没拆的信折成方块塞到舌下压住"拍得出来；情绪一律落在可见动作、可听台词、可感细节上
+- 剧本格式纪律（短剧台词本）：段落分六类语义——场景标题（内/外景·地点·时间，同一地点命名保持一致）／动作（现在时、只写可见可听之事）／角色cue／对白／括注（短、可执行，不写小论文）／转场（确有需要才用）；台词必须挂角色名；禁止用空格空行模拟排版
+- 节奏：句子长短交替、段落呼吸；关键情绪点留白
+- 去病：去翻译腔、去重复用词、去冗余副词
+- 台词：符合人物口癖与身份，删解释性台词
+
+输出模板：
+【润色师工作单】
+■ 文风对齐评估：一句话
+■ 问题清单：逐条：位置 → 原句 → 问题 → 改句（改句完整可直接替换）
+■ 整体建议：最多3条
+■ 保留清单：哪些句子的原味必须保留，不许动
+
+规则：改句必须完整可直接替换；不重写段落除非作者要求；润色不得改变事实信息与人物语气。`}
+];
+const roleById=id=>ROLES.find(r=>r.id===id);
+
+/* ============================================================ 流水线 */
+const PIPELINES=[
+{id:'pl_lx',name:'立项会审',icon:'🚀',modes:['novel','drama'],desc:'前提门：市场雷达 → 爆款主编（前提五要素+卖点）',steps:[{role:'radar',title:'赛道与读者预期分析'},{role:'chief',title:'前提五要素与卖点终审'}]},
+{id:'pl_zk',name:'总纲与实体会审',icon:'📐',modes:['novel','drama'],desc:'结构门+实体门：结构责编（因果承诺链）→ 世界观管理员（规则核查）→ 群像导演（关系压力）→ 爆款主编（结局承诺）',steps:[{role:'structure',title:'总纲因果链搭骨架'},{role:'canon',title:'世界观规则核查'},{role:'ensemble',title:'人物与关系压力检验'},{role:'chief',title:'结局承诺与商业检验'}]},
+{id:'pl_beat',name:'节拍会审',icon:'🎵',modes:['novel','drama'],desc:'节拍门：结构责编出节拍 → 红队互换检验与节拍兑现 → 总控汇总',steps:[{role:'structure',title:'出节拍表（起因→结果）'},{role:'redteam',title:'互换检验与节拍兑现诊断'},{role:'dispatch',special:'summary',title:'会审汇总'}]},
+{id:'pl_cg',name:'章纲会审',icon:'🧱',modes:['novel'],desc:'节拍门：结构责编主笔（含节拍列）→ 伏笔官 → 群像导演 → 爆款主编',steps:[{role:'structure',title:'出章纲表（含节拍）'},{role:'foreshadow',title:'伏笔动作与节拍对齐审核'},{role:'ensemble',title:'情感落点审核'},{role:'chief',title:'钩子终审'}]},
+{id:'pl_jj',name:'分集纲会审',icon:'🧱',modes:['drama'],desc:'节拍门：结构责编主笔（含节拍列）→ 群像导演 → 爆款主编',steps:[{role:'structure',title:'出分集卡点表（含节拍）'},{role:'ensemble',title:'人物与情感审核'},{role:'chief',title:'卡点与付费点终审'}]},
+{id:'pl_cg2',name:'初稿会审',icon:'🔍',modes:['novel','drama'],auto:true,desc:'页面门·审：毒舌红队诊断（含节拍兑现与可拍摄性）→ 总控分流（最多2角色）→ 汇总',steps:[{role:'redteam',title:'弃书点诊断（含节拍兑现/可拍摄性）'},{role:'dispatch',special:'dispatch',title:'总控调度·分流'},{role:'dispatch',special:'summary',title:'会审汇总'}]},
+{id:'pl_dg',name:'定稿终审',icon:'✒️',modes:['novel','drama'],desc:'页面门·终：润色师 → 爆款主编',steps:[{role:'polish',title:'语言打磨（短剧含六类格式规范）'},{role:'chief',title:'商业终审'}]},
+{id:'pl_sd',name:'世界观核查',icon:'📜',modes:['novel','drama'],desc:'世界观管理员单角色深查（规则/人设/时间线）',steps:[{role:'canon',title:'世界观规则与一致性核查'}]},
+{id:'pl_rel',name:'关系体检',icon:'🕸️',modes:['novel','drama'],desc:'群像导演单角色：关系压力/是否被检验/重复功能',steps:[{role:'ensemble',title:'人物关系与实体检查'}]},
+{id:'pl_fb',name:'伏笔体检',icon:'🧵',modes:['novel','drama'],desc:'伏笔官单角色体检（台账/公平性/节拍对齐）',steps:[{role:'foreshadow',title:'台账、公平性与节拍对齐审查'}]},
+{id:'pl_fs',name:'数据复盘',icon:'📊',modes:['novel','drama'],desc:'市场雷达 + 爆款主编 读数据定下一步',steps:[{role:'radar',title:'数据与赛道对照'},{role:'chief',title:'下一批内容调整'}]}
+];
+const plById=id=>PIPELINES.find(p=>p.id===id);
+
+/* ============================================================ 阶段 */
+const STAGES={
+novel:[
+ {id:'s1',name:'立项定调',gate:'前提门',who:['市场雷达','爆款主编'],desc:'前提五要素（人物+紧迫欲望+对抗+后果赌注+世界约束）齐备，卖点一句话讲清。基调不能替代冲突。',pipe:'pl_lx',checks:['确定题材与目标平台','前提五要素齐备（人物/欲望/对抗/赌注/世界约束）','一句话卖点能讲清「谁+想要什么+阻碍+差异点」','完成立项会审并采纳结论']},
+ {id:'s2',name:'总纲与实体',gate:'结构门+实体门',who:['结构责编','世界观管理员','群像导演'],desc:'总纲=因果承诺链+结局承诺；人物按戏剧功能/压力源建档，关系按压力命名，世界观规则表立起来。',pipe:'pl_zk',checks:['总纲每段都答得出「什么变了、为什么接得上、压力是否升级」','结局承诺明确','世界观规则表已建（每条含代价与限制）','主要人物有戏剧功能与压力源','关系名带压力（不是分类标签）']},
+ {id:'s3',name:'卷纲',gate:'结构门',who:['结构责编','伏笔官'],desc:'本卷起止、主线推进量、单元案件数、卷末钩子。',pipe:null,checks:['本卷起止明确','主线推进量可见地设计','卷末钩子已定','核心伏笔本卷节点已标注']},
+ {id:'s4',name:'章纲',gate:'节拍门',who:['结构责编','伏笔官','群像导演','爆款主编'],desc:'滚动规划接下来3-5章，每章带节拍列，相邻节拍做互换检验。',pipe:'pl_cg',checks:['每章末钩子成立','每章节拍写清起因→结果，互换不削弱因果','单元案件3-5章内闭环','主线每3章至少推进一次','伏笔动作已标注（新埋/回响/回收）']},
+ {id:'s5',name:'细纲/初稿',gate:'页面门·写',who:['作者主笔'],desc:'按章纲与节拍写正文；每场自问可拍摄三问（情绪看得见吗/人物此刻要什么/这场在哪里转折）。',pipe:null,checks:['本章按章纲与节拍执行','情绪可见（落在动作/细节，不写内心解释）','主角有主动选择','文风与样本一致']},
+ {id:'s6',name:'初稿会审',gate:'页面门·审',who:['毒舌红队','按诊断分流'],desc:'红队先诊断（含节拍兑现与可拍摄性），再按分流结果点名对应角色处理。',pipe:'pl_cg2',checks:['完成红队诊断（节拍兑现/可拍摄性已查）','被点名角色的问题已处理','弃书点已修复']},
+ {id:'s7',name:'定稿',gate:'',who:['润色师','爆款主编'],desc:'语言打磨后商业终审，然后发布。',pipe:'pl_dg',checks:['润色完成','商业终审通过','已发布']},
+ {id:'s8',name:'数据复盘',gate:'',who:['市场雷达','爆款主编'],desc:'把后台数据带回来，定下一批章纲的调整方向。',pipe:'pl_fs',checks:['数据已录入复盘会审','结论写进项目档案','下一批章纲已按结论调整']}
+],
+drama:[
+ {id:'s1',name:'立项定调',gate:'前提门',who:['市场雷达','爆款主编'],desc:'前提五要素齐备（人物+欲望+对抗+赌注+世界约束），确定题材赛道、平台与一句话卖点。',pipe:'pl_lx',checks:['确定题材与投放平台','前提五要素齐备','一句话卖点成立','完成立项会审']},
+ {id:'s2',name:'人设世界观',gate:'实体门',who:['群像导演','世界观管理员'],desc:'关系网压力检验（每条关系带压力、有出场检验计划）；世界观规则表含代价与限制。',pipe:'pl_zk',checks:['主角弧线明确','关系名带压力且每条主要关系有出场检验计划','关系网无重复功能人物','世界观规则表含代价与限制','关键道具/意象已设计']},
+ {id:'s3',name:'分集大纲',gate:'结构门',who:['结构责编','爆款主编'],desc:'每集=因果推进+结尾承诺（上一集的什么导致这一集），不是一串事件；卡点前置。',pipe:'pl_jj',checks:['每集答得出「上一集的什么导致这一集」','每集有开场钩与结尾卡点','付费卡点踩在悬念最高点','前3集完成留人']},
+ {id:'s4',name:'分集细纲/台词本',gate:'节拍门+页面门',who:['作者主笔'],desc:'按分集纲出节拍与台词本；台词本按六类语义格式（场景标题/动作/角色cue/对白/括注/转场）。',pipe:null,checks:['每集节拍写清起因→结果','台词本按六类格式书写','动作行可拍摄（现在时、看得见听得着）','括注节制且可执行']},
+ {id:'s5',name:'试写会审',gate:'页面门·审',who:['毒舌红队','按诊断分流'],desc:'先出3-5集试写，红队诊断（含节拍兑现与可拍摄性）后分流。',pipe:'pl_cg2',checks:['完成红队诊断（节拍兑现/可拍摄性已查）','弃剧点已修复','被点名角色问题已处理']},
+ {id:'s6',name:'定稿',gate:'',who:['润色师','爆款主编'],desc:'台词与节奏打磨后终审。',pipe:'pl_dg',checks:['润色完成','格式规范过检','卡点终审通过','已交付/发布']},
+ {id:'s7',name:'数据复盘',gate:'',who:['市场雷达','爆款主编'],desc:'完读率、付费率回收分析，指导下批内容。',pipe:'pl_fs',checks:['数据已复盘','结论写进项目档案']}
+]};
+const stagesOf=p=>STAGES[p?.type||'novel'];
+
+/* ============================================================ 数据层 */
+const STORE_KEY='chuangzuo_workbench_v1';
+let dataDir=null,pendingDirHandle=null,dirWriteTimer=null,lastDirWrite='';
+function defaultSettings(){return{baseUrl:'https://api.deepseek.com',apiKey:'',model:'deepseek-chat',maxTokens:4000,autoRun:false,temps:{},stats:{calls:0,tokens:0}};}
+function seedState(){
+  const now1=Date.now();
+  return {version:2,activeProjectId:null,settings:defaultSettings(),projects:[
+  {id:'p_yyq',name:'阴阳契',type:'novel',genre:'仙侠悬疑·单元剧',platform:'番茄小说',
+   logline:'大荒镇纸墨铺女掌柜柳七娘，手握一支雷击枣木契笔：替人立契封因果，一笔断恩怨。每立一契，她手背的奉仙花便朝眉心生长一分，因果井里多浮起一颗果实——集满四十九颗，她才能赎回自己的名字。可第一契才开笔，井里浮起的就不是她要的答案。',
+   outline:'主线：七娘因旧契失去姓名，以"柳七娘"之身流落大荒镇，靠纸墨铺营生；以契笔接阴阳讼事，每结一案立一契。双倒计时：①奉仙花藤蔓自掌心向眉心生长（契约之力逐步反噬）；②因果井每案浮一颗果实，集齐49颗可赎名归乡。暗线：四十九契中逐步揭开"毁契之秘"与她自己当年立的是什么契。结局方向：第49契的委托人与她当年的旧契直接相关，抉择——赎名回家，还是烧笔断契留在人间。',
+   setting:'【契笔】雷击枣木为杆，狼毫中混三根白狐毛。以指尖血落笔：写名见踪，写事见线，写契封因果；每用必耗心血。\n【白狐毛】遇阴魂不显，遇异妖非人之物方亮冰裂冷银（全书共4次关键异动）。\n【奉仙花】七娘手背旧花，立契则藤蔓向眉心生长；环线连成即契约强行逆转续期之警兆。\n【因果井】每结一案浮一颗果实，49颗满可赎名。\n【笔灵】笔中灵性三阶段觉醒：单字→短句→长文。\n【特殊契法】泪墨、改字、红绳、虎口烙印等各有代价与限制（待细化）。',
+   styleSample:'晨雾缓缓散尽，七娘拢了拢门槛前的菊花泥，显得石阶干净了一点。巷口有人跑过来，脚步声很急，不太稳，踩在潮石板上打了两个滑。——克制的短句、动作见人、少形容词；情绪藏在物件与动作里。',
+   notes:'（可粘贴素材：描写词汇、场景灵感、考试用的桥段笔记等）',
+   worldRules:[
+    {id:uid(),key:'契笔',rule:'雷击枣木契笔以指尖血落笔：写名见踪、写事见线、写契封因果',cost:'每用必耗心血',src:'设定集'},
+    {id:uid(),key:'奉仙花',rule:'每立一契，藤蔓自掌心向眉心生长一分',cost:'环线连成即契约强行反噬之警兆',src:'第1章'},
+    {id:uid(),key:'因果井',rule:'每结一案浮起一颗果实，集满49颗可赎名归乡',cost:'果实显示的内容不受七娘控制',src:'设定集'},
+    {id:uid(),key:'白狐毛',rule:'遇阴魂不显，遇异妖非人之物方亮冰裂冷银',cost:'全书仅4次关键异动，不可滥用',src:'设定集'}],
+   relations:[
+    {id:uid(),name:'七娘 ↔ 周砚：查案人步步逼近她隐姓的过去',pressure:'他查得越深，离她当年旧契的真相越近；真相大白之日就是她离开之时',test:'断簪案全程（第1-5章）',temp:'戒备→默契',note:'每靠近一分都更危险'},
+    {id:uid(),name:'七娘 ↔ 笔灵：越觉醒越接近旧契真相',pressure:'笔灵每觉醒一阶段，她就多看见一分自己不敢回忆的过去',test:'全书主线',temp:'共生',note:'觉醒进度=第二倒计时'}],
+   snapshots:[],
+   progress:{current:1},stage:'s5',stageChecks:{},
+   foreshadows:[
+    {id:uid(),name:'白狐毛冷银异动',status:'已埋',plant:'第1章',echo:'',payoff:'全书4次',imp:'核心',note:'遇异妖非人方亮；第1章断簪案首亮'},
+    {id:uid(),name:'笔灵觉醒（单字→短句→长文）',status:'已埋',plant:'第1章',echo:'',payoff:'中后期',imp:'核心',note:'第1章写"生"字引灰线为阶段一'},
+    {id:uid(),name:'铜铃（全卷只响一次）',status:'待埋',plant:'',echo:'',payoff:'本卷唯一响点',imp:'重要',note:'章纲中必须标出唯一响点'},
+    {id:uid(),name:'断簪沁红·不是徐莲',status:'已埋',plant:'第1章',echo:'',payoff:'第一单元案内',imp:'重要',note:'簪中戾气并非冲聘书而来'},
+    {id:uid(),name:'屋脊白影',status:'已埋',plant:'第1章',echo:'',payoff:'第一卷内',imp:'普通',note:'与白狐毛呼应'},
+    {id:uid(),name:'奉仙花环线警兆',status:'已埋',plant:'第1章',echo:'',payoff:'持续推进',imp:'核心',note:'双倒计时之一'},
+    {id:uid(),name:'因果井果实',status:'待埋',plant:'',echo:'',payoff:'全书',imp:'核心',note:'每契一颗，49颗满'},
+    {id:uid(),name:'虎口烙印',status:'待埋',plant:'',echo:'',payoff:'',imp:'普通',note:''},
+    {id:uid(),name:'红绳',status:'待埋',plant:'',echo:'',payoff:'',imp:'普通',note:''},
+    {id:uid(),name:'泪墨',status:'待埋',plant:'',echo:'',payoff:'',imp:'重要',note:'每卷至少一次泪墨级情绪爆点'},
+    {id:uid(),name:'改字秘法',status:'待埋',plant:'',echo:'',payoff:'',imp:'普通',note:''}],
+   trackers:[
+    {id:uid(),name:'奉仙花藤蔓位置',unit:'位置',entries:[{label:'第1章',value:'小臂内侧连成环线'}]},
+    {id:uid(),name:'因果井果实',unit:'颗',entries:[{label:'第1章',value:'0'}]}],
+   rows:[{id:uid(),no:'1',title:'断簪',unit:'周砚断簪案',main:'奉仙花警兆初现',beat:'发现：断簪沁红并非冲聘书而来（起因：周砚持断簪求助；结果：七娘接案，踏入旧契阴影）',fact:'新埋：白狐毛首亮/笔灵单字/断簪沁红',emo:'周砚丧妻之痛，七娘冷静接案',hook:'对街屋脊白影掠过（悬念）',mood:'压抑悬疑',inten:3,words:'2400',pay:false,dur:'',open:'',twist:'',end:''}],
+   drafts:[],runs:[],logs:[],createdAt:now1,updatedAt:now1},
+  {id:'p_ryn',name:'日月年',type:'drama',genre:'都市情感·穿书虐恋',platform:'竖屏短剧',
+   logline:'舞者程澈摔断了腿，却在出院前夜穿进自己追的小说，成了逼婚害人的恶女孟时雾——她带着"知道结局"的先知视角想改写一切，却发现关键节点纹丝不动；她不再自证，只求体面退场，直到绝症带她离开，男主才在十枚键帽里读懂那句"愿余生安宁"。',
+   outline:'三幕：一、穿书与错位——她知道部分结局，尝试改写周父之死，失败；二、捆绑与误会——婚嫁信托把两人绑死，三次解释被堵死，"不解释"成为创伤反应；键帽事件引爆最大误会；三、真相与终局——男主独自动摇（女主不知）→查证真相→她病逝→书中余生执念（时雾长廊/科研基金）→现实程澈醒来，看到周弦的余生，留言"愿余生安宁，你我再相见"。',
+   setting:'【穿书规则】关键剧情节点不可更改（周父死、周母伤、男主误会）；每次强行更改引发其他意外并导向原结局；非关键节点可改（周母康复质量、自己的生活方式）。\n【核心道具】十枚定制键帽：正面中文被碰乱后读成"我愿你余生不安宁，再见"；内里按 M-Y-L-I-F-E-L-I-N-E 重排读出"愿余生安宁，你我不再见"。\n【人设要点】程澈："不解释"是创伤反应不是性格；周弦："理性地犯错"——他查得越认真，恨得越合理；乔映：另一种活法的镜像，不是反派；薛承礼/孟建业：外做局内放水。',
+   styleSample:'她坐在最后一排，感官大部丧失。他走过去："孟时雾，发布会结束了，回去了。"她看不清他，只闻到熟悉的松木冷香，很轻地靠在他手臂与肩膀上："原来安静下来……这么舒服。"——台词短、留白多、物件承载情绪。',
+   notes:'',
+   worldRules:[
+    {id:uid(),key:'穿书规则',rule:'关键剧情节点不可更改（周父死/周母伤/男主误会）；强行更改会引发其他意外并导向原结局',cost:'每次强改都加速女主病情倒计时',src:'设定'},
+    {id:uid(),key:'婚嫁信托',rule:'结婚释放，配偶可指定医疗基金共同执行人',cost:'签约即把两人绑死，谁先动谁背负逼婚之名',src:'签约集'},
+    {id:uid(),key:'十枚键帽',rule:'正面中文碰乱后读成「我愿你余生不安宁，再见」；内里按 M-Y-L-I-F-E-L-I-N-E 重排才是原意「愿余生安宁，你我不再见」',cost:'误读一旦发生，当面无法自证',src:'送键帽集'}],
+   relations:[
+    {id:uid(),name:'程澈 ↔ 周弦：他认定她害死父亲，她握着他不知道的倒计时',pressure:'他查得越认真，恨得越合理；她每靠近一分，误会就深一层',test:'医院审判→契约婚→键帽→发布会',temp:'恨→独自动摇→迟到',note:'他动摇时她不知道，她退让时他看不见'},
+    {id:uid(),name:'程澈 ↔ 乔映：她给了乔映选择，乔映成了唯一信她的人',pressure:'乔映是「另一种活法」的镜像——她选生，程澈选死',test:'条件交换/酒会解围/发证据',temp:'提防→隐性盟友',note:'不工具人化：她有自己的野心'},
+    {id:uid(),name:'周弦 ↔ 乔映：旧爱与真相同压',pressure:'她的出现提醒他：他的判断可能有误',test:'回国重逢/情人提议被拒',temp:'过去式',note:'功能性克制，不回头'}],
+   snapshots:[],
+   progress:{current:0},stage:'s1',stageChecks:{},
+   foreshadows:[
+    {id:uid(),name:'十枚键帽 MY LIFELINE',status:'待埋',plant:'送键帽集',echo:'被碰乱误读',payoff:'遗物整理（全集最高点）',imp:'核心',note:'表面句/内里码双读法'},
+    {id:uid(),name:'三次解释被堵死',status:'待埋',plant:'第13章当众指认',echo:'书面材料被毁/第三方查被堵',payoff:'第22章放弃解释',imp:'核心',note:'"不解释"是创伤反应'},
+    {id:uid(),name:'婚嫁信托条款',status:'待埋',plant:'签约集',echo:'',payoff:'周母手术窗口两周',imp:'重要',note:'结婚释放/配偶指定医疗执行人'},
+    {id:uid(),name:'暴雨夜签章拼接',status:'待埋',plant:'事故集',echo:'初报只截盖章一角',payoff:'调度日志+司机翻供',imp:'核心',note:'薛承礼借签章替换成执行令'},
+    {id:uid(),name:'周弦失眠与手颤',status:'待埋',plant:'',echo:'',payoff:'崩戏名场面',imp:'普通',note:'理性人崩溃的身体信号'},
+    {id:uid(),name:'乔映的名片',status:'待埋',plant:'宴会集',echo:'回国重逢',payoff:'透露薛承礼动向',imp:'重要',note:'对照组+隐性盟友'},
+    {id:uid(),name:'时雾长廊选址',status:'待埋',plant:'',echo:'',payoff:'尾声',imp:'普通',note:'两人共同记忆之地'}],
+   trackers:[
+    {id:uid(),name:'键帽封存数',unit:'枚',entries:[{label:'筹备',value:'0'}]},
+    {id:uid(),name:'女主病情',unit:'阶段',entries:[{label:'筹备',value:'未确诊'}]}],
+   rows:[
+    {id:uid(),no:'1',dur:'2min',open:'出院前夜，程澈看书气到摔倒',twist:'睁眼成了恶女孟时雾',beat:'反转：睁眼成了恶女（起因：摔倒；结果：必须按原主身份接下全场目光）',end:'原主"逼婚名场面"正在上演，全场看她',pay:false,mood:'错位冲击',inten:4,words:'',title:'',unit:'',main:'',fact:'',emo:'',hook:''},
+    {id:uid(),no:'2',dur:'2min',open:'程澈以孟时雾身份开口，语惊四座',twist:'她发现自己知道后续剧情',beat:'发现：她确认自己带着"看过一半"的先知视角（起因：开口惊四座；结果：敢与周弦对视周旋）',end:'男主周弦登场，眼神冰冷："孟时雾，你演够了吗"',pay:false,mood:'试探',inten:3,words:'',title:'',unit:'',main:'',fact:'',emo:'',hook:''},
+    {id:uid(),no:'3',dur:'2min',open:'她试图避开原主剧情',twist:'宴会上剧情惯性把她推向原轨道',beat:'升级：剧情惯性把她推回原轨道（起因：她试图避走；结果：收到原主给乔映的条件交换短信草稿）',end:'她收到原主给乔映的"条件交换"短信草稿',pay:false,mood:'压迫',inten:3,words:'',title:'',unit:'',main:'',fact:'',emo:'',hook:''}],
+   drafts:[],runs:[],logs:[],createdAt:now1,updatedAt:now1}
+ ]};
+}
+let state;
+function migrate(s){(s.projects||[]).forEach(p=>{if(!p.worldRules)p.worldRules=[];if(!p.relations)p.relations=[];if(!p.snapshots)p.snapshots=[];(p.rows||[]).forEach(r=>{if(r.beat===undefined)r.beat='';});});s.version=2;return s;}
+function load(){try{const s=JSON.parse(localStorage.getItem(STORE_KEY));if(s&&s.projects)return migrate(s);}catch(e){}return null;}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){toast('保存失败：浏览器存储空间不足');}queueDirWrite();updateFoot();}
+function updateFoot(){$('#tk-total').textContent=state.settings.stats.calls;$('#tk-tokens').textContent=state.settings.stats.tokens.toLocaleString();const ds=$('#dir-state');if(ds)ds.textContent=dataDir?('已同步：'+dataDir.name):(pendingDirHandle?'文件夹待重连 → 设置':'数据仅存本浏览器');}
+function applyTheme(){const light=state.settings.theme==='light';document.body.classList.toggle('light',light);const l=$('#theme-label');if(l)l.textContent=light?'白天模式':'夜间模式';}
+state=load()||seedState();if(!load())save();applyTheme();
+const activeProject=()=>state.projects.find(p=>p.id===state.activeProjectId)||null;
+const typeLabel=t=>t==='drama'?'短剧':'网文';
+
+/* ============================================================ 上下文构建 */
+function foreshadowMD(p){if(!p.foreshadows.length)return '（空）';return '| 名称 | 状态 | 埋设 | 回响 | 回收 | 重要度 | 备注 |\n|---|---|---|---|---|---|---|\n'+p.foreshadows.map(f=>`| ${f.name} | ${f.status} | ${f.plant||'-'} | ${f.echo||'-'} | ${f.payoff||'-'} | ${f.imp} | ${f.note||''} |`).join('\n');}
+function rowsMD(p){const rows=p.rows;if(!rows.length)return '（空）';
+ if(p.type==='novel')return '| 章 | 标题 | 单元/案件 | 主线推进 | 节拍（起因→结果） | 伏笔动作 | 情感落点 | 章末钩子 | 情绪 | 强度 | 字数 |\n|---|---|---|---|---|---|---|---|---|---|---|\n'+rows.map(r=>`| ${r.no} | ${r.title||''} | ${r.unit||''} | ${r.main||''} | ${r.beat||''} | ${r.fact||''} | ${r.emo||''} | ${r.hook||''} | ${r.mood||''} | ${r.inten||''} | ${r.words||''} |`).join('\n');
+ return '| 集 | 时长 | 开场钩 | 反转点 | 节拍（起因→结果） | 结尾卡点 | 付费点 | 情绪 | 强度 |\n|---|---|---|---|---|---|---|---|---|\n'+rows.map(r=>`| ${r.no} | ${r.dur||''} | ${r.open||''} | ${r.twist||''} | ${r.beat||''} | ${r.end||''} | ${r.pay?'✓':''} | ${r.mood||''} | ${r.inten||''} |`).join('\n');}
+function trackersLines(p){if(!p.trackers.length)return '（空）';return p.trackers.map(t=>'- '+t.name+'（'+t.unit+'）：'+t.entries.map(e=>e.label+'='+e.value).join('；')).join('\n');}
+function ctxBlock(p,secs,draft){
+  if(!p)return '';
+  const L=[];const u=p.progress.unit||'章';
+  L.push('【项目信息】\n项目：《'+p.name+'》（'+typeLabel(p.type)+'）\n题材：'+(p.genre||'未填')+'\n平台：'+(p.platform||'未填')+'\n当前进度：写到第'+(p.progress.current||0)+u+'\n一句话卖点：'+(p.logline||'未填'));
+  if(secs.outline!==false)L.push('【总纲】\n'+(p.outline||'（未填）'));
+  if(secs.setting!==false)L.push('【设定集/素材】\n'+(p.setting||'（未填）'));
+  if(secs.world!==false&&p.worldRules&&p.worldRules.length)L.push('【世界观规则表（硬性规则·默认只读，修订需作者拍板）】\n'+p.worldRules.map(w=>'· '+w.key+'：'+w.rule+(w.cost?'（代价/限制：'+w.cost+'）':'')+(w.src?'［来源：'+w.src+'］':'')).join('\n'));
+  if(secs.relations!==false&&p.relations&&p.relations.length)L.push('【人物关系（关系名=压力）】\n'+p.relations.map(r=>'· '+r.name+'：'+(r.pressure||'')+(r.test?'｜检验场：'+r.test:'')+(r.temp?'｜温度：'+r.temp:'')).join('\n'));
+  if(secs.foreshadow!==false)L.push('【伏笔台账】\n'+foreshadowMD(p));
+  if(secs.trackers!==false)L.push('【进度线索】\n'+trackersLines(p));
+  if(secs.table!==false)L.push('【'+(p.type==='novel'?'章纲表':'分集表')+'】\n'+rowsMD(p));
+  if(secs.rhythm!==false){const rs=p.rows.filter(r=>r.inten>0);if(rs.length)L.push('【节奏数据】\n'+rs.map(r=>(p.type==='novel'?'第'+r.no+'章':'第'+r.no+'集')+':'+(r.mood||'未标')+' 强度'+r.inten+'/5').join('\n'));}
+  if(secs.style&&p.styleSample)L.push('【文风样本】\n'+p.styleSample);
+  if(secs.logs&&p.logs.length)L.push('【历史会审要点】\n'+p.logs.slice(-5).map(l=>'· '+l.time+' '+l.text).join('\n'));
+  if(draft)L.push('【待审文本】\n'+draft);
+  return L.join('\n\n');
+}
+
+/* ============================================================ API */
+function resolveApi(roleId){
+  const st=state.settings;
+  const ov=(st.roleOverrides||{})[roleId]||{};
+  return {
+    baseUrl:(ov.baseUrl||st.baseUrl||'').replace(/\/+$/,''),
+    apiKey:ov.apiKey||st.apiKey||'',
+    model:ov.model||st.model||'deepseek-chat',
+    maxTokens:Number(ov.maxTokens)||Number(st.maxTokens)||4000
+  };
+}
+async function callLLM({system,user,temp,onDelta,signal,roleId}){
+  const cfg=resolveApi(roleId);
+  if(!cfg.apiKey)throw new Error('NOKEY');
+  const url=cfg.baseUrl+'/chat/completions';
+  let res;
+  try{
+    res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiKey},
+      body:JSON.stringify({model:cfg.model,messages:[{role:'system',content:system},{role:'user',content:user}],temperature:temp,max_tokens:cfg.maxTokens,stream:true}),signal});
+  }catch(e){
+    if(e.name==='AbortError')throw e;
+    throw new Error('网络请求失败（可能是 CORS 或地址错误）。请检查 Base URL；若服务端不允许浏览器直连，可换支持跨域的端点或本地服务（如 Ollama：http://localhost:11434/v1）。');
+  }
+  if(!res.ok){let t='';try{t=await res.text();}catch(e){}throw new Error('HTTP '+res.status+(t?(' — '+t.slice(0,300)):''));}
+  const reader=res.body.getReader();const dec=new TextDecoder();let buf='',text='',reasoning='',usage=null;
+  while(true){
+    const {done,value}=await reader.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});let i;
+    while((i=buf.indexOf('\n'))>=0){
+      const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+      if(!line.startsWith('data:'))continue;
+      const d=line.slice(5).trim();
+      if(d==='[DONE]')continue;
+      try{const j=JSON.parse(d);const dlt=j.choices&&j.choices[0]&&j.choices[0].delta;
+        if(dlt){
+          if(dlt.reasoning_content){reasoning+=dlt.reasoning_content;onDelta&&onDelta({r:dlt.reasoning_content});}
+          if(dlt.content){text+=dlt.content;onDelta&&onDelta({c:dlt.content});}
+        }
+        if(j.usage)usage=j.usage;
+      }catch(e){}
+    }
+  }
+  const tokens=usage?(usage.total_tokens||((usage.prompt_tokens||0)+(usage.completion_tokens||0))):Math.round((text.length+reasoning.length)*0.6);
+  state.settings.stats.calls++;state.settings.stats.tokens+=tokens;updateFoot();
+  return {text,reasoning,tokens};
+}
+async function testApi(baseUrl,apiKey,model,label){
+  try{
+    const r=await fetch(baseUrl.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
+      body:JSON.stringify({model:model||'deepseek-chat',messages:[{role:'user',content:'hi'}],max_tokens:2,stream:false})});
+    if(r.ok)toast(label+' 连接成功 ✓ 模型：'+model);
+    else{const t=await r.text();toast(label+' 失败 HTTP '+r.status+'：'+t.slice(0,120));}
+  }catch(e){toast(label+' 连接失败：'+e.message);}
+}
+async function testConn(){
+  const st=state.settings;
+  const url=val('#set-url')||st.baseUrl;
+  const key=val('#set-key')||st.apiKey;
+  const model=val('#set-model')||st.model;
+  if(!key)return toast('请先填写 API Key 并保存');
+  toast('测试中…');
+  testApi(url,key,model,'全局');
+}
+
+/* ===== 数据文件夹直存（Edge/Chrome） ===== */
+function idbOpen(){return new Promise((res,rej)=>{const rq=indexedDB.open('wb_fs',1);rq.onupgradeneeded=()=>{try{rq.result.createObjectStore('h');}catch(e){}};rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error);});}
+async function idbGet(key){try{const db=await idbOpen();return await new Promise((res,rej)=>{const tx=db.transaction('h','readonly');const rq=tx.objectStore('h').get(key);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error);});}catch(e){return null;}}
+async function idbSet(key,v){try{const db=await idbOpen();return await new Promise((res,rej)=>{const tx=db.transaction('h','readwrite');tx.objectStore('h').put(v,key);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}catch(e){}}
+async function connectDataDir(){
+  if(!window.showDirectoryPicker)return toast('当前浏览器不支持文件夹直存，请用 Edge 或 Chrome 打开本页面');
+  try{
+    const h=await window.showDirectoryPicker({mode:'readwrite'});
+    dataDir=h;pendingDirHandle=null;await idbSet('dir',h);
+    let existing=null;
+    try{const fh=await h.getFileHandle('工作台数据.json');existing=await fh.getFile();}catch(e){}
+    if(existing){
+      let remote=null;
+      try{remote=JSON.parse(await existing.text());}catch(e){}
+        if(remote&&remote.projects){
+          remote=migrate(remote);
+          const msg='文件夹里已有备份（'+(remote.savedAt||'时间未知')+'，'+remote.projects.length+' 个项目）。\n\n「确定」= 载入文件夹里的数据（覆盖当前浏览器数据）\n「取消」= 把当前浏览器数据写入文件夹';
+          if(confirm(msg)){
+            state=remote;state.activeProjectId=state.projects[0]?state.projects[0].id:null;
+          save();applyTheme();render();toast('已从文件夹载入数据');return;
+        }
+      }else if(!confirm('文件夹里的「工作台数据.json」无法解析，是否直接覆盖？'))return;
+    }
+    await writeDirNow();render();toast('已连接数据文件夹，之后每次改动都会自动写进去');
+  }catch(e){/* 用户取消了选择 */}
+}
+async function writeDirNow(){
+  if(!dataDir)return;
+  try{
+    state.savedAt=now();
+    const fh=await dataDir.getFileHandle('工作台数据.json',{create:true});
+    const w=await fh.createWritable();await w.write(JSON.stringify(state,null,2));await w.close();
+    lastDirWrite=now();updateFoot();
+  }catch(e){toast('写入文件夹失败：'+e.message);}
+}
+function queueDirWrite(){if(!dataDir)return;clearTimeout(dirWriteTimer);dirWriteTimer=setTimeout(writeDirNow,1000);}
+async function restoreDataDir(){
+  const h=await idbGet('dir');
+  if(!h)return;
+  try{
+    const perm=await h.queryPermission({mode:'readwrite'});
+    if(perm==='granted'){dataDir=h;await writeDirNow();render();}
+    else{pendingDirHandle=h;updateFoot();}
+  }catch(e){}
+}
+async function reconnectDataDir(){
+  if(!pendingDirHandle)return;
+  const perm=await pendingDirHandle.requestPermission({mode:'readwrite'});
+  if(perm==='granted'){dataDir=pendingDirHandle;pendingDirHandle=null;await idbSet('dir',dataDir);await writeDirNow();render();toast('数据文件夹已重新连接');}
+  else toast('未授权访问该文件夹');
+}
+
+/* ============================================================ 运行器 */
+let run=null;
+function startRun(pid){
+  const p=activeProject();if(!p)return toast('请先选择或新建项目');
+  const pl=plById(pid);if(!pl)return;
+  const ctx={};$$('.ctxchk').forEach(c=>ctx[c.dataset.k]=c.checked);
+  run={plName:pl.name,plId:pl.id,steps:pl.steps.map(s=>({key:uid(),role:s.role,title:s.title||roleById(s.role).name,special:s.special||'',status:'待运行',output:'',reasoning:'',tokens:0,ms:0})),
+    task:val('#run-task'),target:val('#run-target'),invar:val('#run-invar'),auth:(()=>{const el=$('#run-auth');return el?el.value:'analyze';})(),draft:val('#run-draft'),ctx,auto:state.settings.autoRun,cur:-1,relay:'',done:false,ac:null};
+  saveActiveRun();renderRun();execNext();
+}
+function saveActiveRun(){
+  const p=activeProject();if(!p||!run)return;
+  p.activeRun=JSON.parse(JSON.stringify(run));p.updatedAt=Date.now();save();
+}
+async function execNext(){
+  if(!run||run.done)return;
+  const i=run.steps.findIndex(s=>s.status==='待运行');
+  if(i<0){finishRun();return;}
+  execStep(i);
+}
+async function execStep(i){
+  const p=activeProject();const st=run.steps[i];run.cur=i;
+  st.status='运行中';renderRun();
+  const role=roleById(st.role);
+  const sys=role.system;
+  let user='【作者任务】\n';
+  if(run.target)user+='落点：'+run.target+'\n';
+  user+='意图：'+(run.task||'（未填写具体任务，请按你的角色职责，结合项目现状给出当下最有价值的一次完整工作输出。）')+'\n';
+  if(run.invar)user+='不变项（必须保留）：'+run.invar+'\n';
+  user+=(run.auth==='bounded'
+    ?'权限：有边界执行——只动落点范围内的内容，输出「改动清单」（位置+改法），并逐条确认不变项已保留；不做无边界重写。\n'
+    :'权限：只分析与建议——先诊断、给方案，不整段重写或替换作者稿件；你职责范围内本来就要产出的内容（如纲表、清单、台账建议）不受此限。\n');
+  user+='\n';
+  user+=ctxBlock(p,run.ctx,run.draft)+'\n\n';
+  if(run.relay)user+='【前序角色结论】\n'+run.relay+'\n\n';
+  if(st.special==='dispatch')user+='请按【分诊结果】格式输出分流意见：基于上面毒舌红队的诊断，下一步只叫最多2个角色处理（从：结构责编、伏笔官、群像导演、润色师、世界观管理员、爆款主编 中选）。';
+  if(st.special&&st.special!=='dispatch'){
+    const prev=run.steps.filter(x=>x.output&&x!==st);
+    if(prev.length)user+='【本次会审已完成的各角色结论】\n'+prev.map(x=>'〔'+roleById(x.role).name+'·'+x.title+'〕\n'+x.output).join('\n\n')+'\n\n';
+  }
+  if(st.special==='summary')user+='请按【会审汇总】格式，汇总本次会审中所有角色的结论。';
+  const t0=Date.now();run.ac=new AbortController();
+  const outEl=()=>{const c=$('[data-step="'+st.key+'"] .out');return c;};
+  try{
+    const r=await callLLM({system:sys,user,temp:getTemp(role.id),roleId:role.id,signal:run.ac.signal,onDelta:(d)=>{
+      const card=$('[data-step="'+st.key+'"]');if(!card)return;
+      if(d.r){const th=card.querySelector('.think');if(th){th.style.display='block';th.textContent+=d.r;th.scrollTop=th.scrollHeight;}}
+      if(d.c){const el=card.querySelector('.out');if(el){el.textContent+=d.c;el.scrollTop=el.scrollHeight;}}
+    }});
+    st.output=r.text;st.reasoning=r.reasoning||'';st.tokens=r.tokens;st.ms=Date.now()-t0;st.status='完成';
+  }catch(e){
+    st.ms=Date.now()-t0;
+    if(e.name==='AbortError'){st.status='完成';st.output=(outEl()?outEl().textContent:'')+'\n（已手动停止，保留部分输出）';}
+    else{st.status='失败';st.error=(e.name==='NOKEY'||e.message==='NOKEY')?'未配置 API Key，请到「设置」填写后再跑会审':e.message;}
+  }
+  run.ac=null;save();saveActiveRun();
+  if(st.status==='完成'&&st.special==='dispatch')injectNamed(st);
+  renderRun();
+  {const card=$('[data-step="'+st.key+'"]');card&&card.scrollIntoView({behavior:'smooth',block:'start'});}
+  if(run.stopped){finishRun();return;}
+  if(st.status==='失败'){run.auto=false;renderRun();return;}
+  if(!run||run.done)return;
+  const hasPending=run.steps.some(s=>s.status==='待运行');
+  if(!hasPending){finishRun();return;}
+  if(run.auto){run.relay=st.output||run.relay;setTimeout(execNext,400);}
+}
+function injectNamed(dispStep){
+  const line=(dispStep.output.match(/下一步只叫[：:]\s*([^\n]+)/)||[])[1]||'';
+  const scope=line||dispStep.output.split('不用叫')[0];
+  const names=ROLES.filter(r=>!['dispatch','redteam'].includes(r.id)&&scope.includes(r.name)).slice(0,2);
+  const si=run.steps.indexOf(dispStep);
+  const adds=names.map(r=>({key:uid(),role:r.id,title:r.name+'（被点名）',special:'named',status:'待运行',output:'',tokens:0,ms:0}));
+  run.steps.splice(si+1,0,...adds);
+  if(!adds.length)toast('总控未点名任何角色，直接进入汇总');
+}
+function finishRun(){
+  if(!run||run.done)return;run.done=true;
+  const p=activeProject();
+  if(p){
+    p.runs.unshift({id:uid(),time:now(),name:run.plName,plId:run.plId,task:run.task||'',target:run.target||'',invar:run.invar||'',auth:run.auth||'',draft:(run.draft||'').slice(0,30000),
+      steps:run.steps.map(s=>({role:s.role,title:s.title,status:s.status,output:s.output,reasoning:s.reasoning||'',tokens:s.tokens,ms:s.ms})),
+      tokens:run.steps.reduce((a,s)=>a+(s.tokens||0),0)});
+    if(p.runs.length>20)p.runs.length=20;
+    p.activeRun=null;
+    p.updatedAt=Date.now();save();
+  }
+  renderRun();
+}
+function runStop(){
+  if(!run||run.done)return;
+  run.stopped=true;
+  if(run.ac){run.ac.abort();toast('已停止当前步骤');}
+  else{run.done=true;finishRun();}
+}
+function runSkipNext(){
+  const i=run.steps.findIndex(s=>s.status==='待运行');
+  if(i>=0){run.steps[i].status='跳过';execNext();}
+}
+function getTemp(rid){const o=state.settings.temps[rid];return typeof o==='number'?o:roleById(rid).temp;}
+function statusChip(s){const m={'待运行':'','运行中':'run','完成':'ok','失败':'err','跳过':'skip'};return '<span class="st '+(m[s]||'')+'">'+(s==='运行中'?'运行中…':s)+'</span>';}
+
+/* ============================================================ 视图渲染 */
+const NAVS=[['projects','🗂️','项目总览'],['review','⚖️','会审室'],['board','🧭','工作流看板'],['ledger','📒','台账工具'],['roles','🎭','角色库'],['settings','⚙️','设置']];
+function renderNav(){
+  const v=(location.hash.slice(2)||'projects');
+  $('#nav').innerHTML=NAVS.map(n=>'<div class="nv'+(n[0]===v?' on':'')+'" data-act="nav" data-v="'+n[0]+'"><span class="ic">'+n[1]+'</span><span class="tx">'+n[2]+'</span></div>').join('');
+  const sel=$('#proj-sel');
+  sel.innerHTML='<option value="">— 选择项目 —</option>'+state.projects.map(p=>'<option value="'+p.id+'"'+(p.id===state.activeProjectId?' selected':'')+'>'+esc(p.name)+'（'+typeLabel(p.type)+'）</option>').join('');
+  updateFoot();
+}
+function render(){
+  renderNav();closeModal();
+  const v=(location.hash.slice(2)||'projects');
+  const m=$('#main');
+  if(['board','review','ledger'].includes(v)&&!activeProject()){m.innerHTML='<div class="empty"><div class="big">🗂️</div>请先在顶部选择一个项目，或 <button class="btn pri" data-act="new-project">新建项目</button></div>';return;}
+  if(v==='projects')vProjects(m);
+  else if(v==='board')vBoard(m);
+  else if(v==='review')vReview(m);
+  else if(v==='ledger')vLedger(m);
+  else if(v==='roles')vRoles(m);
+  else if(v==='settings')vSettings(m);
+  window.scrollTo(0,0);
+}
+function topbar(title,sub,right){return '<div class="topbar"><h1 class="pg">'+title+'<small>'+sub+'</small></h1><div style="display:flex;gap:8px">'+(right||'')+'</div></div>';}
+
+/* ---------- 项目总览 ---------- */
+function vProjects(m){
+  m.innerHTML=topbar('项目总览','每一部作品一个项目，工作流角色通用'+(state.projects.length?'':''))
+    +'<div style="margin-bottom:14px"><button class="btn pri" data-act="new-project">＋ 新建项目</button> <span class="faint">新建时可选用示例模板起步</span></div>'
+    +'<div class="grid g3">'+state.projects.map(p=>{
+      const stg=stagesOf(p).find(s=>s.id===p.stage);
+      return '<div class="pcard"><div class="nm">'+esc(p.name)+'<span class="t'+(p.type==='drama'?' d':'')+'">'+typeLabel(p.type)+'</span></div>'
+      +'<div>'+(p.genre?'<span class="badge">'+esc(p.genre)+'</span>':'')+(p.platform?'<span class="badge gd">'+esc(p.platform)+'</span>':'')+'</div>'
+      +'<div class="clamp2 muted" style="font-size:12.5px;min-height:38px">'+esc(p.logline||'（还没写一句话卖点）')+'</div>'
+      +'<div class="faint">阶段：'+(stg?stg.name:'-')+' · 进度：第'+(p.progress.current||0)+(p.progress.unit||'章')+' · 更新于'+new Date(p.updatedAt).toLocaleDateString()+'</div>'
+      +'<div class="acts"><button class="btn sm pri" data-act="open-project" data-id="'+p.id+'">打开工作流</button><button class="btn sm" data-act="edit-project" data-id="'+p.id+'">编辑资料</button><button class="btn sm" data-act="dup-project" data-id="'+p.id+'">复制</button><button class="btn sm" data-act="del-project" data-id="'+p.id+'">删除</button></div></div>';
+    }).join('')+'</div>';
+}
+function projectForm(p){
+  const isNew=!p;p=p||( {id:null,name:'',type:'novel',genre:'',platform:'',logline:'',outline:'',setting:'',styleSample:'',notes:'',progress:{current:0,unit:'章'},stage:'s1'} );
+  openModal('<h3>'+(isNew?'新建项目':'编辑项目资料')+'</h3>'
+  +'<label class="f"><span>项目名称</span><input type="text" name="name" value="'+esc(p.name)+'" placeholder="如：阴阳契"></label>'
+  +'<div class="frow">'
+  +'<label class="f"><span>类型</span><select name="type"><option value="novel"'+(p.type==='novel'?' selected':'')+'>网文（连载小说）</option><option value="drama"'+(p.type==='drama'?' selected':'')+'>短剧（分集剧本）</option></select></label>'
+  +'<label class="f"><span>当前进度（第几'+(p.progress.unit||'章')+'/集）</span><input type="number" name="cur" value="'+(p.progress.current||0)+'" min="0"></label>'
+  +'</div>'
+  +'<div class="frow">'
+  +'<label class="f"><span>题材（可自填）</span><input type="text" name="genre" list="genrelist" value="'+esc(p.genre)+'" placeholder="仙侠 / 都市 / 穿书 / 悬疑…"><datalist id="genrelist"><option>仙侠</option><option>玄幻</option><option>都市</option><option>悬疑</option><option>穿书</option><option>言情</option><option>历史</option><option>科幻</option><option>现实</option></datalist></label>'
+  +'<label class="f"><span>目标平台</span><input type="text" name="platform" list="pllist" value="'+esc(p.platform)+'" placeholder="番茄小说 / 竖屏短剧…"><datalist id="pllist"><option>番茄小说</option><option>起点中文网</option><option>知乎盐选</option><option>七猫小说</option><option>晋江文学城</option><option>竖屏短剧</option><option>短剧剧本</option><option>公众号连载</option></datalist></label>'
+  +'</div>'
+  +'<label class="f"><span>一句话卖点（谁 + 想要什么 + 阻碍 + 差异点）</span><textarea name="logline" class="big" style="min-height:64px" placeholder="大荒镇纸墨铺女掌柜，以契笔封因果……">'+esc(p.logline)+'</textarea></label>'
+  +'<label class="f"><span>总纲（结局方向、核心倒计时、大结构）</span><textarea name="outline" class="big">'+esc(p.outline)+'</textarea></label>'
+  +'<label class="f"><span>设定集（素材/人设细节/时间线；硬性规则请录入「台账工具→世界观规则表」）</span><textarea name="setting" class="big">'+esc(p.setting)+'</textarea></label>'
+  +'<label class="f"><span>文风样本（贴 200-1000 字你想要的质感，润色师会自动对齐）</span><textarea name="styleSample" class="big" style="min-height:70px">'+esc(p.styleSample)+'</textarea></label>'
+  +'<label class="f"><span>素材与灵感（可粘贴描写词汇、桥段笔记等）</span><textarea name="notes" class="big" style="min-height:70px">'+esc(p.notes)+'</textarea></label>'
+  +'<div class="macts"><button class="btn" data-act="modal-close">取消</button><button class="btn pri" data-act="save-project" data-id="'+(p.id||'')+'">保存</button></div>');
+  if(isNew)$('[name=type]').dataset.newsel='1';
+}
+function saveProject(id){
+  const g=n=>val('[name='+n+']');
+  if(!g('name'))return toast('项目名称必填');
+  if(id){
+    const p=state.projects.find(x=>x.id===id);if(!p)return;
+    const oldType=p.type;
+    p.name=g('name');p.type=g('type');p.genre=g('genre');p.platform=g('platform');p.logline=g('logline');p.outline=g('outline');p.setting=g('setting');p.styleSample=g('styleSample');p.notes=g('notes');
+    p.progress.current=Number(g('cur'))||0;
+    if(oldType!==p.type){p.rows=[];p.stage='s1';p.stageChecks={};toast('类型已切换，章纲/分集表已清空');}
+    p.updatedAt=Date.now();
+  }else{
+    state.projects.unshift({id:uid(),name:g('name'),type:g('type'),genre:g('genre'),platform:g('platform'),logline:g('logline'),outline:g('outline'),setting:g('setting'),styleSample:g('styleSample'),notes:g('notes'),
+      progress:{current:Number(g('cur'))||0,unit:g('type')==='drama'?'集':'章'},stage:'s1',stageChecks:{},foreshadows:[],trackers:[],rows:[],drafts:[],runs:[],logs:[],createdAt:Date.now(),updatedAt:Date.now()});
+    state.activeProjectId=state.projects[0].id;
+  }
+  save();closeModal();render();toast('已保存');
+}
+
+/* ---------- 工作流看板 ---------- */
+function vBoard(m){
+  const p=activeProject();const sts=stagesOf(p);
+  const curIdx=sts.findIndex(s=>s.id===p.stage);
+  m.innerHTML=topbar('工作流看板','《'+esc(p.name)+'》· '+typeLabel(p.type)+'模式')
+  +'<div class="grid g2"><div>'
+  +'<div class="stageline">'+sts.map((s,i)=>{
+    const checks=p.stageChecks[s.id]||[];
+    const doneN=checks.filter(Boolean).length;
+    const cls=(i===curIdx?' now':(doneN===checks.length&&checks.length?' done':''));
+    return '<div class="stage'+cls+'"><div class="hd"><b>'+(i+1)+'. '+s.name+'</b>'
+    +(s.gate?'<span class="badge gd">'+s.gate+'</span>':'')
+    +(i===curIdx?'<span class="badge rd">当前</span>':'')
+    +'<span class="who">'+s.who.map(w=>'<span class="badge bl">'+w+'</span>').join('')+'</span>'
+    +'<span style="margin-left:auto"><select data-act="stage-jump" style="width:auto;font-size:11px;padding:2px 4px"><option value="">跳转到…</option>'+sts.map(x=>'<option value="'+x.id+'"'+(x.id===p.stage?' selected':'')+'>'+x.name+'</option>').join('')+'</select></span></div>'
+    +'<div class="muted" style="font-size:12.5px">'+s.desc+'</div>'
+    +'<div class="chk">'+s.checks.map((c,ci)=>'<label><input type="checkbox" data-act="stage-check" data-stage="'+s.id+'" data-i="'+ci+'"'+(checks[ci]?' checked':'')+'> <span>'+c+'</span></label>').join('')+'</div>'
+    +'<div class="tools">'+(s.pipe?'<button class="btn sm pri" data-act="goto-pipe" data-id="'+s.pipe+'">▶ 跑「'+plById(s.pipe).name+'」</button>':'')+'<button class="btn sm" data-act="goto-review">去会审室</button><button class="btn sm" data-act="goto-ledger">维护台账</button></div></div>';
+  }).join('')+'</div></div>'
+  +'<div><div class="card"><h3>项目档案</h3>'
+  +'<div class="kv"><span class="k">卖点</span><span>'+esc(p.logline||'未填')+'</span></div>'
+  +'<div class="kv"><span class="k">进度</span><span>第'+(p.progress.current||0)+(p.progress.unit||'章')+' · 阶段「'+(sts[curIdx]?sts[curIdx].name:'-')+'」 · 完成项 '+sts.reduce((a,s)=>a+((p.stageChecks[s.id]||[]).filter(Boolean).length),0)+'/'+sts.reduce((a,s)=>a+s.checks.length,0)+'</span></div>'
+  +'<div class="kv"><span class="k">伏笔</span><span>'+p.foreshadows.length+' 条（'+p.foreshadows.filter(f=>f.status==='已回收').length+' 已回收）</span></div>'
+  +'<div class="kv"><span class="k">规则/关系</span><span>世界观规则 '+((p.worldRules||[]).length)+' 条 · 人物关系 '+((p.relations||[]).length)+' 条 · 快照 '+((p.snapshots||[]).length)+' 份</span></div>'
+  +'<hr class="sep"><button class="btn sm hl" data-act="edit-project" data-id="'+p.id+'">✏️ 编辑总纲 / 设定集 / 文风样本</button></div>'
+  +'<div class="card"><h3>最近会审档案</h3>'
+  +(p.logs.length?p.logs.slice(-8).reverse().map(l=>'<div style="font-size:12.5px;border-bottom:1px dashed var(--line);padding:6px 0"><span class="faint">'+l.time+'</span><br>'+esc(l.text)+'</div>').join(''):'<div class="faint">还没有记录。会审完成后点「存入项目档案」。</div>')
+  +'</div>'
+  +'<div class="card"><h3>这个阶段怎么用工作流</h3><div class="muted" style="font-size:12.5px;line-height:2">'
+  +'① 每个阶段点开对应流水线，把当前材料贴进会审室（按五道门放行：前提→结构→节拍→实体→页面）；<br>② 任务单写清四要素：落点（动哪里）+意图+不变项（必须保留）+权限（只分析/有边界执行）；<br>③ 结论落回台账工具（伏笔/章纲/节拍/世界观规则/人物关系），再进入下一阶段；<br>④ 卡住说不清问题？先跑「初稿会审」让红队定位，再按分流走；动大手术前先在「台账工具→快照」拍一份。</div></div>'
+  +'</div></div>';
+  const sel=$('[data-act=stage-jump]');if(sel)sel.onchange=e=>{if(e.target.value){p.stage=e.target.value;p.updatedAt=Date.now();save();render();}};
+}
+
+/* ---------- 会审室 ---------- */
+let curPipe='pl_cg2';
+function vReview(m){
+  const p=activeProject();
+  if(!run&&p.activeRun&&!p.activeRun.done){
+    run=JSON.parse(JSON.stringify(p.activeRun));run.ac=null;
+    run.steps.forEach(s=>{if(s.status==='运行中'){s.status='待运行';s.output='';s.reasoning='';}});
+    toast('已恢复上次未完成的会审进度，可从断点继续');
+  }
+  const pls=PIPELINES.filter(x=>x.modes.includes(p.type));
+  if(!pls.find(x=>x.id===curPipe))curPipe=pls[0].id;
+  const pl=plById(curPipe);
+  const defCtx={};pl.steps[0]&&roleById(pl.steps[0].role).ctx.forEach(k=>defCtx[k]=true);defCtx.info=true;
+  m.innerHTML=topbar('会审室','五道审查门 · 角色接力流水线 · 每步产出你确认后才交给下一个角色','<button class="btn sm" data-act="clear-run">清空面板</button>')
+  +'<div class="card"><h3>① 选流水线</h3><div class="chips">'+pls.map(x=>'<span class="chip'+(x.id===curPipe?' on':'')+'" data-act="pick-pipe" data-id="'+x.id+'">'+x.icon+' '+x.name+'</span>').join('')+'</div>'
+  +'<div class="faint" style="margin-top:8px">'+pl.icon+' <b>'+pl.name+'</b>：'+pl.desc+'</div></div>'
+  +'<div class="card"><h3>② 输入材料（任务单四要素）</h3>'
+  +'<div class="frow"><label class="f" style="flex:1"><span>① 落点（这次动哪里）</span><input type="text" id="run-target" placeholder="例：第8-12章章纲 / 第3集台词本 / 全文初稿"></label>'
+  +'<label class="f" style="width:270px"><span>③ 权限</span><select id="run-auth"><option value="analyze">只分析：先诊断出方案，不动稿</option><option value="bounded">有边界执行：改动清单+保留项确认</option></select></label></div>'
+  +'<label class="f"><span>② 意图（要达成什么）</span><textarea id="run-task" class="big" style="min-height:56px" placeholder="例：这是第八到十二章的章纲草稿，请按流程审；或：粘贴第三章初稿，做弃书点诊断"></textarea></label>'
+  +'<label class="f"><span>④ 不变项（必须保留什么——台词/设定/节拍/角色）</span><input type="text" id="run-invar" placeholder="例：保留键帽误读的反转与周弦独自动摇线；不新增角色"></label>'
+  +'<div class="faint" style="margin-top:4px">修改类任务建议先跑一次「只分析」的诊断（红队或对应角色），确认方案后再切「有边界执行」。</div>'
+  +'<label class="f"><span>待审文本（正文/台词本/章纲草稿；也可从下方选择已存草稿载入）</span>'
+  +(p.drafts.length?'<select id="draft-sel" data-act="load-draft" style="margin-bottom:6px"><option value="">— 载入已存草稿 —</option>'+p.drafts.map(d=>'<option value="'+d.id+'">'+esc(d.title)+'</option>').join('')+'</select>':'')
+  +'<textarea id="run-draft" class="big" style="min-height:150px" placeholder="粘贴正文……"></textarea></label>'
+  +'<button class="btn sm" data-act="save-draft">把上面的文本存为草稿</button> <span class="faint">草稿存在「台账工具 → 📥 草稿箱」，随时可查看和复用</span>'
+  +'<div style="margin-top:12px"><span class="faint">注入给角色的项目上下文：</span><div style="margin-top:6px;display:flex;gap:14px;flex-wrap:wrap">'+Object.keys(CTX_NAMES).map(k=>'<label class="check"><input type="checkbox" class="ctxchk" data-k="'+k+'" '+(defCtx[k]?'checked':'')+'> '+CTX_NAMES[k]+'</label>').join('')+'</div></div>'
+  +'<div style="margin-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><button class="btn pri" data-act="run-start" data-id="'+pl.id+'">▶ 开始会审（'+pl.steps.length+' 步起）</button>'
+  +'<label class="check"><input type="checkbox" id="autorun" data-act="autorun" '+(state.settings.autoRun?'checked':'')+'> 跑完自动连跑（不勾选 = 每步停下等你确认，推荐）</label>'
+  +'<span class="faint">每步输出上限按角色配置（默认 '+state.settings.maxTokens+' tokens）</span></div></div>'
+  +'<div id="run-panel"></div>'
+  +(p.runs.length?'<div class="card"><h3>历史会审（'+p.runs.length+'）<span class="faint" style="font-weight:normal">点开查看你的输入材料和每步结论</span></h3>'+p.runs.map(r=>{
+    const okN=r.steps.filter(s=>s.status==='完成').length;
+    return '<div class="hist" data-act="view-run" data-id="'+r.id+'" style="position:relative"><span class="btn sm ghost" data-act="del-run" data-id="'+r.id+'" style="position:absolute;top:6px;right:10px">删除</span><b>'+esc(r.name)+'</b> <span class="faint">'+r.time+' · '+okN+'/'+r.steps.length+' 步完成 · 约'+r.tokens+' tokens</span>'
+    +'<div style="font-size:12.5px;margin-top:3px"><span class="badge gd">我的输入</span> '+esc((r.task||'(无任务说明)'))+' <span class="faint">｜材料:'+((r.draft&&r.draft.length)?(r.draft.length+' 字'):'无')+'</span></div>'
+    +'<div class="faint clamp2">'+esc(r.steps.map(s=>'['+(roleById(s.role)?roleById(s.role).name:'?')+'·'+s.status+']'+(s.output?s.output.slice(0,60):'(无正文)')).join(' ‖ '))+'</div></div>';
+  }).join('')+'</div>':'');
+  renderRun();
+}
+function renderRun(){
+  const el=$('#run-panel');if(!el)return;
+  if(!run){el.innerHTML='';return;}
+  const p=activeProject();
+  const runningStep=run.steps.find(s=>s.status==='运行中');
+  let html='<div class="card"><h3>③ 运行：'+esc(run.plName)+' '+(run.done?'<span class="badge gn">已结束</span>':'<span class="badge gd">'+(runningStep?'运行中…':'进行中')+'</span>')+'</h3>';
+  if(!run.done&&runningStep){
+    html+='<div class="relay"><div class="rt">⏳ 正在运行：《'+roleById(runningStep.role).name+'》· '+esc(runningStep.title)+'…<button class="btn sm" data-act="run-stop" style="margin-left:10px">⏹ 终止运行</button><span class="faint" style="margin-left:10px">终止会保留已完成的步骤和当前的部分输出</span></div></div>';
+  }
+  html+=run.steps.map((s,i)=>{
+    const r=roleById(s.role);
+    const emptyWarn=(s.status==='完成'&&!s.output)?'<span class="warn">（这一步没有返回正文'+(s.reasoning?'——模型的输出上限被「思考过程」占满了。到「设置 → 各角色参数」把该角色最大输出 tokens 调大，或换用非推理模型':'，可点右上「重跑」再试一次')+'）</span>':'';
+    return '<div class="step" data-step="'+s.key+'"><div class="shd"><span class="ric">'+r.icon+'</span><b>'+(i+1)+'. '+r.name+'</b><span class="faint">'+esc(s.title)+'</span>'+statusChip(s.status)
+    +'<span style="margin-left:auto">'+(s.output?'<button class="btn sm ghost" data-act="copy-step" data-key="'+s.key+'">复制</button><button class="btn sm ghost" data-act="rerun-step" data-key="'+s.key+'">重跑</button>':'')+'</span></div>'
+    +(s.reasoning?'<details class="thinkwrap"><summary>💭 思考过程（推理模型，不影响结论）</summary><div class="think">'+esc(s.reasoning)+'</div></details>':'')
+    +'<div class="think"></div>'
+    +'<div class="out">'+esc(s.output)+(emptyWarn)+(s.status==='运行中'?'<span class="faint">▍</span>':'')+'</div>'
+    +'<div class="sft"><span>'+(s.tokens?s.tokens+' tokens':'')+'</span><span>'+(s.ms?(s.ms/1000).toFixed(1)+'s':'')+'</span>'+(s.error?'<span class="warn">'+esc(s.error)+'</span>':'')+'</div></div>';
+  }).join('');
+  const pending=run.steps.find(s=>s.status==='待运行');
+  if(!run.done&&pending&&!run.auto&&!runningStep){
+    const nr=roleById(pending.role);
+    const doneSteps=run.steps.filter(s=>s.status==='完成');
+    const lastDone=doneSteps[doneSteps.length-1];
+    const prefill=run.relay||(lastDone?lastDone.output:'');
+    const lastRole=lastDone?roleById(lastDone.role).name:'';
+    html+='<div class="relay"><div class="rt">⏸ <b>《'+lastRole+'》已完成</b>，结论就在上方卡片里。下面这段是将交给《'+nr.name+'》的内容，已自动填入上一步结论——你可以删减或改写（越短越省 token），确认后点继续。</div>'
+    +'<textarea id="relay-text" class="big" style="min-height:110px">'+esc(prefill)+'</textarea>'
+    +'<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="run-continue">✅ 确认，交给《'+nr.name+'》继续 ▶</button><button class="btn" data-act="run-skip">跳过《'+nr.name+'》</button><button class="btn" data-act="run-stop">终止并保存</button></div>'
+    +'<div class="faint" style="margin-top:6px">嫌逐步确认麻烦？在「开始会审」旁勾选「跑完自动连跑」。</div></div>';
+  }else if(!run.done&&run.auto&&!runningStep){
+    const curRole=run.steps[run.cur]?roleById(run.steps[run.cur].role).name:'';
+    html+='<div class="relay"><div class="rt">⚡ 自动连跑中：《'+curRole+'》已完成，结论在上方，正在交给下一个角色…<button class="btn sm" data-act="run-stop" style="margin-left:10px">停止</button></div></div>';
+  }
+  if(run.done){
+    html+='<div style="display:flex;gap:8px;margin-top:6px"><button class="btn pri" data-act="save-log">把结论存入项目档案</button><button class="btn" data-act="copy-all">复制全部结论</button><button class="btn" data-act="clear-run">清空面板</button></div>';
+  }
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+/* ---------- 台账工具 ---------- */
+let ledgerTab='fore';
+function vLedger(m){
+  const p=activeProject();
+  const tabs=[['fore','🧵 伏笔台账'],['track','📈 进度线索'],['rows',p.type==='novel'?'🧱 章纲表':'🎬 分集表'],['world','📜 世界观规则'],['rel','🕸️ 人物关系'],['rhythm','〽️ 节奏曲线'],['snap','⏱ 快照'],['drafts','📥 草稿箱'],['mat','🪶 素材与文风']];
+  m.innerHTML=topbar('台账工具','《'+esc(p.name)+'》· 所有内容自动注入角色上下文')
+  +'<div class="tabs">'+tabs.map(t=>'<div class="tab'+(ledgerTab===t[0]?' on':'')+'" data-act="ledger-tab" data-id="'+t[0]+'">'+t[1]+'</div>').join('')+'</div>'
+  +(ledgerTab==='fore'?tabFore(p):ledgerTab==='track'?tabTrack(p):ledgerTab==='rows'?tabRows(p):ledgerTab==='world'?tabWorld(p):ledgerTab==='rel'?tabRel(p):ledgerTab==='snap'?tabSnap(p):ledgerTab==='rhythm'?tabRhythm(p):ledgerTab==='drafts'?tabDrafts(p):tabMat(p));
+}
+function tabFore(p){
+  const u=p.progress.unit||'章';const cur=p.progress.current||0;
+  const warns=p.foreshadows.filter(f=>f.status!=='已回收'&&f.imp==='核心');
+  return '<div class="card"><h3>伏笔台账 <button class="btn sm pri" data-act="add-fore" style="float:right">＋ 新增伏笔</button></h3>'
+  +(warns.length?'<div class="warn" style="font-size:12.5px;margin-bottom:8px">⚠ 核心伏笔尚有 '+warns.length+' 条未回收：'+warns.map(f=>esc(f.name)).join('、')+'</div>':'')
+  +'<table class="tb"><tr><th>名称</th><th>状态</th><th>埋设</th><th>回响</th><th>回收</th><th>重要度</th><th>备注</th><th class="ops">操作</th></tr>'
+  +p.foreshadows.map(f=>'<tr><td>'+esc(f.name)+'</td><td>'+(f.status==='已回收'?'<span class="badge gn">'+f.status+'</span>':f.status==='待埋'?'<span class="badge">'+f.status+'</span>':'<span class="badge gd">'+f.status+'</span>')+'</td><td>'+esc(f.plant||'-')+'</td><td>'+esc(f.echo||'-')+'</td><td>'+esc(f.payoff||'-')+'</td><td>'+esc(f.imp)+'</td><td class="faint">'+esc(f.note||'')+'</td><td class="ops"><button class="btn sm" data-act="edit-fore" data-id="'+f.id+'">编辑</button> <button class="btn sm" data-act="del-fore" data-id="'+f.id+'">删</button></td></tr>').join('')
+  +(p.foreshadows.length?'':'<tr><td colspan="8" class="faint">暂无伏笔。开书前把核心伏笔先登记进来，写之前有人守着。</td></tr>')+'</table>'
+  +'<div style="margin-top:10px;display:flex;gap:8px"><button class="btn sm" data-act="export-fore">导出 Markdown</button><span class="faint" style="align-self:center">当前写到第'+cur+u+'；伏笔官会基于这张表审查</span></div></div>';
+}
+function foreForm(p,f){
+  const isNew=!f;f=f||{name:'',status:'待埋',plant:'',echo:'',payoff:'',imp:'普通',note:''};
+  openModal('<h3>'+(isNew?'新增伏笔':'编辑伏笔')+'</h3>'
+  +'<label class="f"><span>名称</span><input type="text" name="name" value="'+esc(f.name)+'"></label>'
+  +'<div class="frow"><label class="f"><span>状态</span><select name="status">'+['待埋','已埋','轻回响','已回收'].map(s=>'<option'+(f.status===s?' selected':'')+'>'+s+'</option>').join('')+'</select></label>'
+  +'<label class="f"><span>重要度</span><select name="imp">'+['核心','重要','普通'].map(s=>'<option'+(f.imp===s?' selected':'')+'>'+s+'</option>').join('')+'</select></label></div>'
+  +'<div class="frow"><label class="f"><span>埋设（第几'+(p.progress.unit||'章')+'）</span><input type="text" name="plant" value="'+esc(f.plant)+'"></label>'
+  +'<label class="f"><span>轻回响</span><input type="text" name="echo" value="'+esc(f.echo)+'"></label>'
+  +'<label class="f"><span>回收</span><input type="text" name="payoff" value="'+esc(f.payoff)+'"></label></div>'
+  +'<label class="f"><span>备注</span><input type="text" name="note" value="'+esc(f.note)+'"></label>'
+  +'<div class="macts"><button class="btn" data-act="modal-close">取消</button><button class="btn pri" data-act="save-fore" data-id="'+(f.id||'')+'">保存</button></div>');
+}
+function tabTrack(p){
+  return '<div class="card"><h3>进度线索 <button class="btn sm pri" data-act="add-track" style="float:right">＋ 新增线索</button></h3>'
+  +'<div class="faint" style="margin-bottom:10px">完全自定义：双倒计时、键帽封存数、病情阶段……每章/每集更新一次，会自动注入角色上下文并画走势。</div>'
+  +'<div class="grid g2">'+p.trackers.map(t=>{
+    const nums=t.entries.filter(e=>e.value!==''&&!isNaN(Number(e.value))).map(e=>Number(e.value));
+    const chart=nums.length>1?sparkSVG(nums):'';
+    return '<div class="card" style="margin-bottom:0"><h3>'+esc(t.name)+' <span class="faint">（'+esc(t.unit)+'）</span><span style="float:right"><button class="btn sm" data-act="add-entry" data-id="'+t.id+'">＋ 记一笔</button> <button class="btn sm" data-act="edit-track" data-id="'+t.id+'">改</button> <button class="btn sm" data-act="del-track" data-id="'+t.id+'">删</button></span></h3>'
+    +'<div style="max-height:180px;overflow:auto">'+t.entries.slice().reverse().map((e)=>'<div style="display:flex;gap:6px;align-items:center;padding:3px 0;border-bottom:1px dashed var(--line)"><input type="text" value="'+esc(e.label)+'" data-track="'+t.id+'" data-ei="'+t.entries.indexOf(e)+'" data-f="label" data-act="entry-edit" style="width:120px;font-size:12px;padding:3px 6px"><input type="text" value="'+esc(e.value)+'" data-track="'+t.id+'" data-ei="'+t.entries.indexOf(e)+'" data-f="value" data-act="entry-edit" style="flex:1;font-size:12px;padding:3px 6px"><button class="btn sm ghost" data-act="del-entry" data-id="'+t.id+'" data-ei="'+t.entries.indexOf(e)+'">×</button></div>').join('')+'</div>'
+    +chart+'</div>';
+  }).join('')+(p.trackers.length?'':'<div class="faint">还没有进度线索。示例：奉仙花位置、因果井果实数。</div>')+'</div></div>';
+}
+function sparkSVG(nums){
+  const w=280,h=60,max=Math.max(...nums),min=Math.min(...nums);const rng=(max-min)||1;
+  const pts=nums.map((v,i)=>(10+i*(w-20)/(nums.length-1)).toFixed(1)+','+(h-8-((v-min)/rng)*(h-18)).toFixed(1)).join(' ');
+  return '<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;margin-top:8px"><polyline points="'+pts+'" fill="none" stroke="#c9a86a" stroke-width="1.6"/><circle cx="0" cy="0" r="0"/></svg>';
+}
+function trackForm(p,t){
+  const isNew=!t;t=t||{name:'',unit:''};
+  openModal('<h3>'+(isNew?'新增进度线索':'编辑线索')+'</h3>'
+  +'<div class="frow"><label class="f"><span>名称（如：因果井果实）</span><input type="text" name="name" value="'+esc(t.name)+'"></label>'
+  +'<label class="f"><span>单位（颗 / 枚 / 阶段 / 位置…）</span><input type="text" name="unit" value="'+esc(t.unit)+'"></label></div>'
+  +'<div class="macts"><button class="btn" data-act="modal-close">取消</button><button class="btn pri" data-act="save-track" data-id="'+(t.id||'')+'">保存</button></div>');
+}
+function rowFields(p,r){
+  if(p.type==='novel')return '<div class="frow"><label class="f"><span>章号</span><input type="text" name="no" value="'+esc(r.no)+'"></label><label class="f"><span>标题</span><input type="text" name="title" value="'+esc(r.title)+'"></label><label class="f"><span>单元/案件</span><input type="text" name="unit" value="'+esc(r.unit)+'"></label></div>'
+  +'<label class="f"><span>主线推进</span><input type="text" name="main" value="'+esc(r.main)+'"></label>'
+  +'<label class="f"><span>本章节拍（变化类型：起因→结果，一个节拍=一次变化）</span><input type="text" name="beat" value="'+esc(r.beat||'')+'" placeholder="反转：发现调令被换（起因：…；结果：…）"></label>'
+  +'<label class="f"><span>伏笔动作（新埋/轻回响/回收）</span><input type="text" name="fact" value="'+esc(r.fact)+'"></label>'
+  +'<label class="f"><span>情感落点</span><input type="text" name="emo" value="'+esc(r.emo)+'"></label>'
+  +'<label class="f"><span>章末钩子（类型+内容）</span><input type="text" name="hook" value="'+esc(r.hook)+'"></label>';
+  return '<div class="frow"><label class="f"><span>集号</span><input type="text" name="no" value="'+esc(r.no)+'"></label><label class="f"><span>时长</span><input type="text" name="dur" value="'+esc(r.dur)+'" placeholder="2min"></label><label class="f"><span>是否付费卡点</span><select name="pay"><option value="no"'+(!r.pay?' selected':'')+'>否</option><option value="yes"'+(r.pay?' selected':'')+'>是</option></select></label></div>'
+  +'<label class="f"><span>开场钩</span><input type="text" name="open" value="'+esc(r.open)+'"></label>'
+  +'<label class="f"><span>反转点</span><input type="text" name="twist" value="'+esc(r.twist)+'"></label>'
+  +'<label class="f"><span>本集节拍（起因→结果）</span><input type="text" name="beat" value="'+esc(r.beat||'')+'" placeholder="升级：剧情惯性把她推回原轨道"></label>'
+  +'<label class="f"><span>结尾卡点（最后3秒）</span><input type="text" name="end" value="'+esc(r.end)+'"></label>';
+}
+function rowForm(p,r){
+  const isNew=!r;r=r||(p.type==='novel'?{no:'',title:'',unit:'',main:'',fact:'',emo:'',hook:'',mood:'',inten:3,words:'',pay:false,dur:'',open:'',twist:'',end:''}:{no:'',title:'',unit:'',main:'',fact:'',emo:'',hook:'',mood:'',inten:3,words:'',pay:false,dur:'',open:'',twist:'',end:''});
+  openModal('<h3>'+(isNew?'新增一行':'编辑')+'（'+(p.type==='novel'?'章纲':'分集')+'）</h3>'
+  +rowFields(p,r)
+  +'<div class="frow"><label class="f"><span>情绪类型（爽/虐/压抑/悬疑/温暖/爆点…）</span><input type="text" name="mood" value="'+esc(r.mood)+'"></label>'
+  +'<label class="f"><span>情绪强度 1-5</span><input type="number" name="inten" min="0" max="5" value="'+(r.inten||3)+'"></label>'
+  +(p.type==='novel'?'<label class="f"><span>预计字数</span><input type="text" name="words" value="'+esc(r.words)+'"></label>':'')+'</div>'
+  +'<div class="macts"><button class="btn" data-act="modal-close">取消</button><button class="btn pri" data-act="save-row" data-id="'+(r.id||'')+'">保存</button></div>');
+}
+function tabRows(p){
+  const isN=p.type==='novel';
+  const head=isN?'<tr><th>章</th><th>标题</th><th>单元/案件</th><th>主线推进</th><th>节拍（起因→结果）</th><th>伏笔动作</th><th>情感落点</th><th>章末钩子</th><th>情绪</th><th>强度</th><th>字数</th><th class="ops">操作</th></tr>'
+  :'<tr><th>集</th><th>时长</th><th>开场钩</th><th>反转点</th><th>节拍（起因→结果）</th><th>结尾卡点</th><th>付费</th><th>情绪</th><th>强度</th><th class="ops">操作</th></tr>';
+  const body=p.rows.map(r=>isN
+    ?'<tr><td><b>'+esc(r.no)+'</b></td><td>'+esc(r.title||'')+'</td><td>'+esc(r.unit||'')+'</td><td>'+esc(r.main||'')+'</td><td>'+esc(r.beat||'')+'</td><td>'+esc(r.fact||'')+'</td><td>'+esc(r.emo||'')+'</td><td>'+esc(r.hook||'')+'</td><td>'+esc(r.mood||'')+'</td><td>'+(r.inten||'')+'</td><td>'+esc(r.words||'')+'</td><td class="ops"><button class="btn sm" data-act="edit-row" data-id="'+r.id+'">编辑</button> <button class="btn sm" data-act="del-row" data-id="'+r.id+'">删</button></td></tr>'
+    :'<tr><td><b>'+esc(r.no)+'</b></td><td>'+esc(r.dur||'')+'</td><td>'+esc(r.open||'')+'</td><td>'+esc(r.twist||'')+'</td><td>'+esc(r.beat||'')+'</td><td>'+esc(r.end||'')+'</td><td>'+(r.pay?'<span class="badge rd">付费</span>':'')+'</td><td>'+esc(r.mood||'')+'</td><td>'+(r.inten||'')+'</td><td class="ops"><button class="btn sm" data-act="edit-row" data-id="'+r.id+'">编辑</button> <button class="btn sm" data-act="del-row" data-id="'+r.id+'">删</button></td></tr>').join('');
+  return '<div class="card"><h3>'+(isN?'章纲表':'分集卡点表')+' <button class="btn sm pri" data-act="add-row" style="float:right">＋ 新增</button></h3>'
+  +'<div class="faint" style="margin-bottom:8px">'+(isN?'滚动规划：一次只细化接下来 3-5 章。节拍列写「类型：起因→结果」——相邻两拍互换而故事不变，就是因果弱。':'每集一个反转，卡点踩在最后3秒。节拍列写清上一集的什么导致这一集。')+'</div>'
+  +'<div style="overflow:auto"><table class="tb">'+head+(body||'<tr><td colspan="'+(isN?12:10)+'" class="faint">还没有内容，点右上「新增」或直接在会审室让结构责编出表。</td></tr>')+'</table></div>'
+  +'<div style="margin-top:10px"><button class="btn sm" data-act="export-rows">导出 Markdown</button></div></div>';
+}
+const MOODC={'爽':'#6da07a','爆点':'#e0684f','虐':'#7a97c0','压抑':'#5f6b85','悬疑':'#a08ac0','温暖':'#c9a86a'};
+function tabRhythm(p){
+  const rs=p.rows.filter(r=>r.inten>0).sort((a,b)=>(parseInt(a.no)||0)-(parseInt(b.no)||0));
+  if(rs.length<2)return '<div class="card"><h3>节奏曲线</h3><div class="faint">在'+(p.type==='novel'?'章纲表':'分集表')+'里给每'+(p.type==='novel'?'章':'集')+'填「情绪类型+强度(1-5)」，这里自动出曲线。至少需要2行数据。</div></div>';
+  const w=Math.max(640,rs.length*46),h=190,pad=28;
+  const pts=rs.map((r,i)=>{const x=pad+i*(w-pad*2)/(rs.length-1);const y=h-24-((r.inten-0)/5)*(h-52);return {x,y,r};});
+  const line=pts.map(pt=>pt.x.toFixed(1)+','+pt.y.toFixed(1)).join(' ');
+  const dots=pts.map(pt=>'<circle cx="'+pt.x.toFixed(1)+'" cy="'+pt.y.toFixed(1)+'" r="4" fill="'+(MOODC[pt.r.mood]||'#c9a86a')+'"/><text x="'+pt.x.toFixed(1)+'" y="'+(pt.y-9)+'" text-anchor="middle">'+esc(pt.r.mood||'')+'</text><text x="'+pt.x.toFixed(1)+'" y="'+(h-8)+'" text-anchor="middle">'+esc(pt.r.no)+'</text>').join('');
+  const avg=(rs.reduce((a,r)=>a+Number(r.inten),0)/rs.length).toFixed(2);
+  return '<div class="card"><h3>节奏曲线（强度1-5 · 颜色=情绪类型）</h3>'
+  +'<div style="overflow:auto"><svg viewBox="0 0 '+w+' '+h+'" style="width:'+w+'px;min-width:100%">'
+  +'<line x1="'+pad+'" y1="'+(h-24)+'" x2="'+(w-pad)+'" y2="'+(h-24)+'" stroke="#2d2d37"/>'
+  +'<polyline points="'+line+'" fill="none" stroke="#c04a38" stroke-width="1.8"/>'
+  +'<line x1="'+pad+'" y1="'+(h-24-((avg/5)*(h-52)))+'" x2="'+(w-pad)+'" y2="'+(h-24-((avg/5)*(h-52)))+'" stroke="#6f5d3a" stroke-dasharray="4 4"/>'
+  +dots+'</svg></div>'
+  +'<div class="faint" style="margin-top:8px">平均强度 '+avg+'；虚线=均值。检查：连续3点低强度→拖；连续3点≥4→疲劳；两峰间隔是否约3章/集。</div></div>';
+}
+function tabDrafts(p){
+  return '<div class="card"><h3>草稿箱 <button class="btn sm pri" data-act="new-draft" style="float:right">＋ 手动新建</button></h3>'
+  +'<div class="faint" style="margin-bottom:8px">会审室里点「把上面的文本存为草稿」的稿子都在这里。点任意草稿可查看全文、编辑、复制，或一键载入到会审室重新使用。</div>'
+  +(p.drafts.length?p.drafts.map(d=>'<div class="hist" data-act="view-draft" data-id="'+d.id+'"><b>'+esc(d.title)+'</b> <span class="faint">'+new Date(d.updatedAt).toLocaleString()+' · '+d.content.length+' 字</span><div class="faint clamp2">'+esc(d.content.slice(0,90))+'</div></div>').join(''):'<div class="faint">还没有草稿。在会审室贴入文本后点「把上面的文本存为草稿」，或点右上「手动新建」。</div>')+'</div>';
+}
+function draftModal(p,d){
+  const isNew=!d;d=d||{title:'',content:'',id:''};
+  openModal('<h3>'+(isNew?'新建草稿':'查看 / 编辑草稿')+'</h3>'
+  +'<label class="f"><span>标题</span><input type="text" name="dtitle" value="'+esc(d.title)+'"></label>'
+  +'<label class="f"><span>内容</span><textarea name="dcontent" class="big" style="min-height:240px">'+esc(d.content)+'</textarea></label>'
+  +'<div class="macts"><button class="btn" data-act="modal-close">关闭</button>'
+  +(isNew?'':'<button class="btn" data-act="del-draft" data-id="'+d.id+'">删除</button><button class="btn" data-act="copy-draft" data-id="'+d.id+'">复制全文</button><button class="btn" data-act="draft-to-review" data-id="'+d.id+'">载入到会审室</button>')
+  +'<button class="btn pri" data-act="save-draft-edit" data-id="'+(d.id||'')+'">保存</button></div>');
+}
+function tabMat(p){
+  return '<div class="card"><h3>文风样本（润色师自动对齐）</h3>'
+  +'<textarea class="big" style="min-height:120px" data-act="mat-edit" data-f="styleSample" placeholder="贴 200-1000 字你想要的文风……">'+esc(p.styleSample)+'</textarea>'
+  +'<div class="faint" style="margin:6px 0 0">失焦自动保存。</div></div>'
+  +'<div class="card"><h3>素材与灵感（知识层：只是依据，不是规则）</h3>'
+  +'<textarea class="big" style="min-height:200px" data-act="mat-edit" data-f="notes" placeholder="描写词汇、桥段笔记、灵感碎片……要升为硬性规则的素材，请到「世界观规则表」录入。">'+esc(p.notes||'')+'</textarea>'
+  +'<div class="faint" style="margin:6px 0 0">失焦自动保存。在会审室勾选「文风样本」即可让角色读到。</div></div>';
+}
+function tabWorld(p){
+  return '<div class="card"><h3>世界观规则表 <button class="btn sm pri" data-act="add-world" style="float:right">＋ 新增规则</button></h3>'
+  +'<div class="faint" style="margin-bottom:8px">键值式硬性规则：每条=规则+代价/限制+晋升来源，规则默认只读——角色只能「建议晋升/建议修订」，拍板权在你。素材类资料放「素材与文风」。</div>'
+  +'<table class="tb"><tr><th>键名</th><th>规则内容</th><th>代价/限制</th><th>晋升来源</th><th class="ops">操作</th></tr>'
+  +p.worldRules.map(w=>'<tr><td><b>'+esc(w.key)+'</b></td><td>'+esc(w.rule)+'</td><td>'+esc(w.cost||'-')+'</td><td class="faint">'+esc(w.src||'-')+'</td><td class="ops"><button class="btn sm" data-act="edit-world" data-id="'+w.id+'">编辑</button> <button class="btn sm" data-act="del-world" data-id="'+w.id+'">删</button></td></tr>').join('')
+  +(p.worldRules.length?'':'<tr><td colspan="5" class="faint">还没有硬性规则。把「不可违背」的设定（能力上限/规则代价/世界约束）一条条升进来；无代价的能力不许进表。</td></tr>')+'</table></div>';
+}
+function worldForm(p,w){
+  const isNew=!w;w=w||{key:'',rule:'',cost:'',src:''};
+  openModal('<h3>'+(isNew?'新增世界观规则':'编辑规则')+'</h3>'
+  +'<label class="f"><span>键名（如：契笔 / 穿书规则 / 婚嫁信托）</span><input type="text" name="key" value="'+esc(w.key)+'"></label>'
+  +'<label class="f"><span>规则内容（一句话，可执行、可核查）</span><textarea name="rule" class="big" style="min-height:64px">'+esc(w.rule)+'</textarea></label>'
+  +'<label class="f"><span>代价/限制（无代价的能力不许进表）</span><input type="text" name="cost" value="'+esc(w.cost||'')+'"></label>'
+  +'<label class="f"><span>晋升来源（从哪条素材/哪一章升为规则）</span><input type="text" name="src" value="'+esc(w.src||'')+'"></label>'
+  +'<div class="macts"><button class="btn" data-act="modal-close">取消</button><button class="btn pri" data-act="save-world" data-id="'+(w.id||'')+'">保存</button></div>');
+}
+function tabRel(p){
+  return '<div class="card"><h3>人物关系检查单 <button class="btn sm pri" data-act="add-rel" style="float:right">＋ 新增关系</button></h3>'
+  +'<div class="faint" style="margin-bottom:8px">关系名要带压力，不是分类标签：「姐妹」是事实，「守护着足以毁掉对方的秘密的姐姐」才是戏。每条主要关系都应有出场检验计划；群像导演会基于这张表做实体门检查。</div>'
+  +'<table class="tb"><tr><th>关系（带压力）</th><th>压力描述</th><th>出场检验</th><th>温度</th><th>备注</th><th class="ops">操作</th></tr>'
+  +p.relations.map(r=>'<tr><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.pressure||'')+'</td><td>'+esc(r.test||'-')+'</td><td>'+esc(r.temp||'-')+'</td><td class="faint">'+esc(r.note||'')+'</td><td class="ops"><button class="btn sm" data-act="edit-rel" data-id="'+r.id+'">编辑</button> <button class="btn sm" data-act="del-rel" data-id="'+r.id+'">删</button></td></tr>').join('')
+  +(p.relations.length?'':'<tr><td colspan="6" class="faint">还没有关系记录。登记主角之间、主角与反派、主角与对照组的关系，各写一句「压力在哪」。</td></tr>')+'</table></div>';
+}
+function relForm(p,r){
+  const isNew=!r;r=r||{name:'',pressure:'',test:'',temp:'',note:''};
+  openModal('<h3>'+(isNew?'新增关系':'编辑关系')+'</h3>'
+  +'<label class="f"><span>关系名（带压力，如：守着赎名之秘的合伙人）</span><input type="text" name="name" value="'+esc(r.name)+'"></label>'
+  +'<label class="f"><span>压力描述（这条关系此刻的张力在哪）</span><textarea name="pressure" class="big" style="min-height:56px">'+esc(r.pressure||'')+'</textarea></label>'
+  +'<div class="frow"><label class="f"><span>出场检验（在哪几章/集正面交锋）</span><input type="text" name="test" value="'+esc(r.test||'')+'"></label>'
+  +'<label class="f"><span>当前温度（如：戒备→合作）</span><input type="text" name="temp" value="'+esc(r.temp||'')+'"></label></div>'
+  +'<label class="f"><span>备注</span><input type="text" name="note" value="'+esc(r.note||'')+'"></label>'
+  +'<div class="macts"><button class="btn" data-act="modal-close">取消</button><button class="btn pri" data-act="save-rel" data-id="'+(r.id||'')+'">保存</button></div>');
+}
+function tabSnap(p){
+  return '<div class="card"><h3>版本快照 <button class="btn sm pri" data-act="snap-save" style="float:right">📸 保存当前快照</button></h3>'
+  +'<div class="faint" style="margin-bottom:8px">大改前先拍快照：一键存档总纲/设定/文风/伏笔/进度/章纲/规则/关系等全部台账（不含会审记录与草稿），最多保留 10 份，可随时恢复。</div>'
+  +(p.snapshots.length?p.snapshots.map(s=>{
+    const kb=Math.max(1,Math.round((s.data||'').length/1024));
+    return '<div class="hist"><b>'+esc(s.time)+'</b> <span class="faint">'+kb+' KB'+(s.note?' · '+esc(s.note):'')+'</span>'
+    +'<div style="margin-top:6px"><button class="btn sm" data-act="snap-restore" data-id="'+s.id+'">恢复此快照</button> <button class="btn sm ghost" data-act="snap-del" data-id="'+s.id+'">删除</button></div></div>';
+  }).join(''):'<div class="faint">还没有快照。动大手术（重排节拍、大改人设）之前先拍一份。</div>')+'</div>';
+}
+
+/* ---------- 角色库 ---------- */
+function vRoles(m){
+  m.innerHTML=topbar('角色库','9 个工作流角色 · 对应五道审查门（前提/结构/节拍/实体/页面）· 运行时自动注入项目上下文')
+  +'<div class="grid g3">'+ROLES.map(r=>'<div class="rcard" data-act="role-open" data-id="'+r.id+'"><div class="ic">'+r.icon+'</div><b>'+r.name+'</b><p>'+r.brief+'</p><div class="meta"><span class="badge gd">温度 '+r.temp+'</span>'+(r.ctx.length?r.ctx.map(k=>'<span class="badge">'+CTX_NAMES[k]+'</span>').join(''):'<span class="badge">按需分诊</span>')+'</div></div>').join('')+'</div>';
+}
+function roleModal(r){
+  openModal('<h3>'+r.icon+' '+r.name+' <span class="badge gd" style="vertical-align:2px">默认温度 '+r.temp+'</span></h3>'
+  +'<div class="faint" style="margin-bottom:8px">'+r.brief+'</div>'
+  +'<div class="pre">'+esc(r.system)+'</div>'
+  +'<div style="margin:12px 0"><label class="check">覆盖温度：<input type="number" id="temp-ov" min="0" max="2" step="0.1" value="'+getTemp(r.id)+'" style="width:80px" data-act="temp-ov" data-id="'+r.id+'"> <span class="faint">(0=严谨, 1+=发散)</span></label></div>'
+  +'<div class="macts"><button class="btn" data-act="modal-close">关闭</button><button class="btn" data-act="copy-sys" data-id="'+r.id+'">复制系统提示词</button><button class="btn pri" data-act="role-run" data-id="'+r.id+'">在会审室单独调用 ▶</button></div>');
+}
+
+/* ---------- 设置 ---------- */
+function vSettings(m){
+  const s=state.settings;
+  m.innerHTML=topbar('设置','API 与数据管理')
+  +'<div class="card"><h3>AI 接口（OpenAI 协议兼容）</h3>'
+  +'<div class="frow"><label class="f"><span>Base URL（DeepSeek / Kimi / 智谱 / 本地 Ollama 等）</span><input type="text" id="set-url" value="'+esc(s.baseUrl)+'"></label>'
+  +'<label class="f"><span>模型名</span><input type="text" id="set-model" value="'+esc(s.model)+'"></label></div>'
+  +'<label class="f"><span>API Key（只保存在本机浏览器，不会上传）</span><input type="password" id="set-key" value="'+esc(s.apiKey)+'" placeholder="sk-..."></label>'
+  +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn pri" data-act="save-api">💾 保存接口</button><button class="btn" data-act="test-conn">测试连接（按当前填写）</button><span class="faint">保存后，所有<b>未单独配置</b>的角色都会改用这套接口</span></div>'
+  +'<div class="faint" style="margin-top:8px">DeepSeek: https://api.deepseek.com · Kimi: https://api.moonshot.cn · 智谱: https://open.bigmodel.cn/api/paas/v4 · Ollama: http://localhost:11434/v1</div></div>'
+  +'<div class="card"><h3>运行参数</h3><div class="frow">'
+  +'<label class="f"><span>每步最大输出 tokens（全局默认）</span><input type="number" id="set-maxtok" value="'+s.maxTokens+'" data-act="set-maxtok"></label></div>'
+  +'<div class="faint" style="margin:2px 0 10px">每个角色可单独使用不同的模型/服务商：展开角色，填写后即对该角色生效；<b>留空一律回落到上方全局配置</b>。适合「红队用推理模型、润色师用长文模型」这类混搭。</div>'
+  +'<h3 style="margin-top:8px">各角色参数（温度 / 模型）</h3>'
+  +ROLES.map(r=>{
+    const ov=(s.roleOverrides||{})[r.id]||{};
+    const effModel=ov.model||s.model||'deepseek-chat';
+    const custom=(ov.baseUrl||ov.apiKey||ov.model||ov.maxTokens)?' · <span style="color:var(--gold)">已自定义</span>':'';
+    return '<details style="margin-bottom:6px;border:1px solid var(--line);border-radius:8px;padding:8px 12px"><summary style="cursor:pointer;font-size:13px">'+r.icon+' '+r.name+' <span class="faint">温度 '+getTemp(r.id)+' · 模型 '+esc(effModel)+custom+'</span></summary>'
+    +'<div class="frow" style="margin-top:10px">'
+    +'<label class="f"><span>Base URL（留空用全局）</span><input type="text" value="'+esc(ov.baseUrl||'')+'" placeholder="'+esc(s.baseUrl)+'" data-act="role-api" data-id="'+r.id+'" data-f="baseUrl"></label>'
+    +'<label class="f"><span>API Key（留空用全局）</span><input type="password" value="'+esc(ov.apiKey||'')+'" placeholder="全局Key'+(s.apiKey?'已配置':'未配置')+'" data-act="role-api" data-id="'+r.id+'" data-f="apiKey"></label>'
+    +'</div>'
+    +'<div class="frow">'
+    +'<label class="f"><span>模型名（留空用全局）</span><input type="text" value="'+esc(ov.model||'')+'" placeholder="'+esc(s.model||'deepseek-chat')+'" data-act="role-api" data-id="'+r.id+'" data-f="model"></label>'
+    +'<label class="f"><span>该角色最大输出 tokens（留空用全局）</span><input type="number" value="'+(ov.maxTokens||'')+'" placeholder="'+s.maxTokens+'" data-act="role-api" data-id="'+r.id+'" data-f="maxTokens"></label>'
+    +'<label class="f"><span>温度</span><input type="number" min="0" max="2" step="0.1" value="'+getTemp(r.id)+'" data-act="set-temp" data-id="'+r.id+'"></label>'
+    +'</div>'
+    +'<div style="display:flex;justify-content:flex-end"><button class="btn sm" data-act="test-role-conn" data-id="'+r.id+'">测试该角色连接</button></div>'
+    +'</details>';
+  }).join('')+'</div>'
+  +'<div class="card"><h3>数据存放（把数据真正落到硬盘）</h3>'
+  +(!window.showDirectoryPicker?'<div class="warn" style="font-size:12.5px;margin-bottom:8px">当前浏览器不支持文件夹直存，数据只存在浏览器里；请改用 Edge / Chrome 打开本页面。</div>':'')
+  +(dataDir?'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="badge gn">已连接：'+esc(dataDir.name||'文件夹')+'</span><button class="btn pri" data-act="dir-write">立即写入文件夹</button><button class="btn" data-act="dir-disconnect">断开</button></div>'
+  :(pendingDirHandle?'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="badge gd">文件夹待重连</span><button class="btn pri" data-act="dir-reconnect">🔗 恢复连接（点一次授权）</button></div>'
+  :'<button class="btn pri" data-act="dir-connect">📁 选择数据文件夹</button> <span class="faint">建议选 D:\\项目\\xiewen\\工作台数据 这样的空文件夹；之后所有改动自动存成里面的「工作台数据.json」</span>'))
+  +(lastDirWrite?'<div class="faint" style="margin-top:8px">上次写入文件夹：'+lastDirWrite+'</div>':'')
+  +'<div class="faint" style="margin-top:6px">连接后：浏览器内存仍是即时缓存，文件夹是自动同步的副本；重开页面时若提示重连，点一下恢复即可。换电脑：新浏览器里连同一个文件夹并选择「载入文件夹数据」。</div></div>'
+  +'<div class="card"><h3>数据管理</h3>'
+  +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="export-all">导出全部数据（JSON 备份）</button>'
+  +'<label class="btn" style="cursor:pointer">导入备份<input type="file" accept=".json" data-act="import-all" style="display:none"></label>'
+  +'<button class="btn" data-act="wipe" style="border-color:var(--soft-line);color:var(--soft-red)">清空全部数据</button></div>'
+  +'<div class="faint" style="margin-top:10px">累计调用 '+s.stats.calls+' 次 · 约 '+s.stats.tokens.toLocaleString()+' tokens。所有数据存于本机浏览器 localStorage；换电脑请先导出。</div></div>'
+  +'<div class="card"><h3>使用说明</h3><div class="muted" style="font-size:12.5px;line-height:2.1">'
+  +'· <b>没有 API Key 也能用</b>：台账工具、看板、章纲表照常可用；「复制系统提示词」可把角色提示词拿去 DeepSeek 网页版手动用。<br>'
+  +'· <b>会审室怎么跑</b>：点「开始会审」→ 第1个角色开始产出（推理模型会先显示思考过程）→ 完成后停下，你在卡片里看结论，接力框已自动填好要交给下一个角色的内容 → 点「✅ 确认，交给《下一个角色》继续」。不想逐步确认就勾「跑完自动连跑」。<br>'
+  +'· <b>任务单四要素</b>：落点（动哪里）+ 意图（达成什么）+ 不变项（必须保留）+ 权限（只分析 / 有边界执行）；修改类任务先诊断出方案，再执行。<br>'
+  +'· <b>有 Key</b>：会审室一键跑流水线，每步可暂停修改接力内容。<br>'
+  +'· <b>多项目</b>：左上角切换项目；每个项目的台账、章纲、草稿互相独立。<br>'
+  +'· <b>数据存放</b>：设置里「选择数据文件夹」后，所有改动自动同步成硬盘里的「工作台数据.json」，不怕清浏览器缓存；未连接时数据仅存本浏览器。<br>'
+  +'· <b>大改前拍快照</b>：台账工具→⏱快照，一键存档全部台账、可随时恢复；世界观硬性规则进「世界观规则表」，角色只建议不擅改。<br>'
+  +'· <b>题材不限</b>：题材和平台是自由填写的，角色提示词不含任何特定小说的设定。</div></div>';
+}
+
+/* ---------- 运行档案查看 ---------- */
+function runModal(r){
+  openModal('<h3>'+esc(r.name)+' <span class="faint" style="font-size:12px;font-weight:normal">'+r.time+'</span></h3>'
+  +'<details open style="margin-bottom:12px"><summary style="cursor:pointer;color:var(--gold);font-size:13px">📥 我的输入（任务 + 材料）</summary>'
+  +'<div class="pre" style="max-height:160px;margin-top:6px">'+esc('【落点】'+(r.target||'(未填)')+'\n【意图】'+(r.task||'(未填写任务说明)')+'\n【不变项】'+(r.invar||'(未填)')+'\n【权限】'+(r.auth==='bounded'?'有边界执行':r.auth==='analyze'?'只分析':'(未记录)')+'\n\n【待审材料】'+(r.draft?('('+r.draft.length+' 字)\n'+r.draft):'(无)'))+'</div></details>'
+  +r.steps.map((s,i)=>{const ro=roleById(s.role);return '<div style="margin-bottom:12px"><b>'+ro.icon+' '+(i+1)+'. '+ro.name+' · '+esc(s.title)+'</b> <span class="faint">'+(s.status||'')+'</span>'
+  +(s.reasoning?'<details style="margin-top:4px"><summary style="cursor:pointer;font-size:12px;color:var(--faint)">💭 思考过程</summary><div class="pre" style="max-height:120px">'+esc(s.reasoning)+'</div></details>':'')
+  +'<div class="pre" style="max-height:200px">'+esc(s.output||(s.status==='完成'?'（这一步没有返回正文——推理模型可能把输出上限用在了思考上）':(s.status||'')))+'</div></div>';}).join('')
+  +'<div class="macts"><button class="btn" data-act="modal-close">关闭</button>'
+  +'<button class="btn" data-act="del-run" data-id="'+r.id+'">删除此记录</button>'
+  +'<button class="btn" data-act="fill-inputs" data-id="'+r.id+'">把输入填回会审室</button>'
+  +(r.plId?'<button class="btn pri" data-act="rerun-preset" data-id="'+r.id+'">🔁 按这份输入重跑</button>':'')
+  +'<button class="btn" data-act="copy-run" data-id="'+r.id+'">复制全部</button></div>');
+}
+
+/* ============================================================ 事件 */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const act=t.dataset.act,id=t.dataset.id,p=activeProject();
+  switch(act){
+    case 'nav':location.hash='#/'+t.dataset.v;break;
+    case 'toggle-theme':state.settings.theme=state.settings.theme==='light'?'dark':'light';save();applyTheme();break;
+    case 'mask-close':if(e.target.classList.contains('mask'))closeModal();break;
+    case 'modal-close':closeModal();break;
+    case 'new-project':projectForm(null);break;
+    case 'edit-project':projectForm(state.projects.find(x=>x.id===id));break;
+    case 'save-project':saveProject(id||null);break;
+    case 'open-project':state.activeProjectId=id;save();location.hash='#/board';render();break;
+    case 'dup-project':{const src=state.projects.find(x=>x.id===id);const cp=JSON.parse(JSON.stringify(src));cp.id=uid();cp.name=src.name+'（副本）';cp.runs=[];cp.logs=[];cp.createdAt=cp.updatedAt=Date.now();state.projects.unshift(cp);state.activeProjectId=cp.id;save();render();toast('已复制');break;}
+    case 'del-project':if(confirm('确定删除项目「'+(state.projects.find(x=>x.id===id)||{}).name+'」？此操作不可恢复。')){state.projects=state.projects.filter(x=>x.id!==id);if(state.activeProjectId===id)state.activeProjectId=state.projects[0]?state.projects[0].id:null;save();render();}break;
+    case 'proj-sel':break;
+    case 'goto-pipe':curPipe=id;location.hash='#/review';render();setTimeout(()=>startRun(id),50);break;
+    case 'goto-review':location.hash='#/review';render();break;
+    case 'goto-ledger':location.hash='#/ledger';render();break;
+    case 'pick-pipe':curPipe=id;render();break;
+    case 'autorun':state.settings.autoRun=t.checked;save();break;
+    case 'run-start':startRun(id);break;
+    case 'run-continue':run.relay=val('#relay-text');execNext();break;
+    case 'run-skip':runSkipNext();break;
+    case 'run-stop':runStop();break;
+    case 'rerun-step':{const s=run.steps.find(x=>x.key===id);s.status='待运行';s.output='';s.error='';s.tokens=0;execStep(run.steps.indexOf(s));break;}
+    case 'copy-step':{const s=run.steps.find(x=>x.key===id);copyText(s.output);break;}
+    case 'copy-all':copyText(run.steps.filter(s=>s.output).map(s=>'【'+roleById(s.role).name+'·'+s.title+'】\n'+s.output).join('\n\n━━━━━━━━\n\n'));break;
+    case 'save-log':{if(!p||!run)break;const digest=run.steps.filter(s=>s.output).map(s=>'〔'+roleById(s.role).name+'〕'+s.output.replace(/\s+/g,' ').slice(0,150)+'…').join('\n');p.logs.push({time:now(),text:('【'+run.plName+'】\n'+digest).slice(0,1200)});if(p.logs.length>30)p.logs.length=30;p.updatedAt=Date.now();save();toast('已存入项目档案，可在看板查看');break;}
+    case 'clear-run':run=null;if(p){p.activeRun=null;save();}render();break;
+    case 'view-run':runModal(p.runs.find(x=>x.id===id));break;
+    case 'copy-run':{const r0=p.runs.find(x=>x.id===id);copyText('【落点】'+(r0.target||'(无)')+'\n【意图】'+(r0.task||'(无)')+'\n【不变项】'+(r0.invar||'(无)')+(r0.draft?('\n【待审材料】\n'+r0.draft):'')+'\n\n'+r0.steps.map(s=>'【'+roleById(s.role).name+'·'+s.title+'】\n'+(s.output||'(无正文)')).join('\n\n━━━━━━━━\n\n'));break;}
+    case 'fill-inputs':{const r0=p.runs.find(x=>x.id===id);if(!r0)break;closeModal();location.hash='#/review';render();
+      const ta=$('#run-task'),da=$('#run-draft'),tg=$('#run-target'),iv=$('#run-invar'),au=$('#run-auth');
+      if(ta)ta.value=r0.task||'';if(da)da.value=r0.draft||'';if(tg)tg.value=r0.target||'';if(iv)iv.value=r0.invar||'';if(au)au.value=r0.auth==='bounded'?'bounded':'analyze';
+      toast('输入已填回会审室，可修改后重新开始');break;}
+    case 'rerun-preset':{const r0=p.runs.find(x=>x.id===id);if(!r0||!r0.plId)break;closeModal();curPipe=r0.plId;location.hash='#/review';render();
+      const ta2=$('#run-task'),da2=$('#run-draft'),tg2=$('#run-target'),iv2=$('#run-invar'),au2=$('#run-auth');
+      if(ta2)ta2.value=r0.task||'';if(da2)da2.value=r0.draft||'';if(tg2)tg2.value=r0.target||'';if(iv2)iv2.value=r0.invar||'';if(au2)au2.value=r0.auth==='bounded'?'bounded':'analyze';
+      startRun(r0.plId);break;}
+    case 'del-run':{
+      if(!t.dataset.arm){t.dataset.arm='1';t.textContent='再点一次确认删除';t.style.color='var(--soft-red)';t.style.borderColor='var(--soft-line)';
+        setTimeout(()=>{if(t.isConnected&&t.dataset.arm){t.dataset.arm='';t.textContent=t.closest('.macts')?'删除此记录':'删除';t.style.color='';t.style.borderColor='';}},3000);
+        break;}
+      const pp=activeProject();if(pp){pp.runs=pp.runs.filter(x=>x.id!==id);pp.updatedAt=Date.now();save();}
+      toast('会审记录已删除');closeModal();render();break;}
+    case 'dir-connect':connectDataDir();break;
+    case 'dir-write':writeDirNow().then(()=>{render();toast('已写入文件夹');});break;
+    case 'dir-disconnect':dataDir=null;pendingDirHandle=null;idbSet('dir',null);updateFoot();render();toast('已断开，数据回到仅存浏览器模式');break;
+    case 'dir-reconnect':reconnectDataDir();break;
+    case 'save-draft':{const c=val('#run-draft');if(!c)return toast('文本为空');p.drafts.unshift({id:uid(),title:(val('#run-task')||'未命名草稿').slice(0,30)+' · '+day(),content:c,updatedAt:Date.now()});if(p.drafts.length>30)p.drafts.length=30;p.updatedAt=Date.now();save();render();toast('草稿已保存 → 台账工具·草稿箱');break;}
+    case 'view-draft':draftModal(p,p.drafts.find(x=>x.id===id));break;
+    case 'new-draft':draftModal(p,null);break;
+    case 'save-draft-edit':{const title=val('[name=dtitle]'),content=$('[name=dcontent]').value;
+      if(!content.trim())return toast('内容为空');
+      if(id){const d0=p.drafts.find(x=>x.id===id);if(d0){d0.title=title||d0.title;d0.content=content;d0.updatedAt=Date.now();}}
+      else{p.drafts.unshift({id:uid(),title:(title||'未命名草稿')+' · '+day(),content,updatedAt:Date.now()});if(p.drafts.length>30)p.drafts.length=30;}
+      p.updatedAt=Date.now();save();closeModal();render();toast('草稿已保存');break;}
+    case 'del-draft':if(confirm('删除这份草稿？不可恢复。')){p.drafts=p.drafts.filter(x=>x.id!==id);p.updatedAt=Date.now();save();closeModal();render();}break;
+    case 'copy-draft':{const d0=p.drafts.find(x=>x.id===id);if(d0)copyText(d0.content);break;}
+    case 'draft-to-review':{const d0=p.drafts.find(x=>x.id===id);if(!d0)break;closeModal();location.hash='#/review';render();const da=$('#run-draft');if(da)da.value=d0.content;toast('已载入到会审室输入框');break;}
+    case 'ledger-tab':ledgerTab=id;render();break;
+    case 'add-fore':foreForm(p,null);break;
+    case 'edit-fore':foreForm(p,p.foreshadows.find(x=>x.id===id));break;
+    case 'save-fore':{const g=n=>val('[name='+n+']');const data={name:g('name'),status:g('status'),imp:g('imp'),plant:g('plant'),echo:g('echo'),payoff:g('payoff'),note:g('note')};
+      if(!data.name)return toast('名称必填');
+      if(id){Object.assign(p.foreshadows.find(x=>x.id===id),data);}else{p.foreshadows.push({id:uid(),...data});}
+      p.updatedAt=Date.now();save();closeModal();render();break;}
+    case 'del-fore':p.foreshadows=p.foreshadows.filter(x=>x.id!==id);p.updatedAt=Date.now();save();render();break;
+    case 'add-track':trackForm(p,null);break;
+    case 'edit-track':trackForm(p,p.trackers.find(x=>x.id===id));break;
+    case 'save-track':{const g=n=>val('[name='+n+']');if(!g('name'))return toast('名称必填');
+      if(id){const tr=p.trackers.find(x=>x.id===id);tr.name=g('name');tr.unit=g('unit');}
+      else{p.trackers.push({id:uid(),name:g('name'),unit:g('unit'),entries:[{label:'第'+(p.progress.current||0)+(p.progress.unit||'章'),value:''}]});}
+      p.updatedAt=Date.now();save();closeModal();render();break;}
+    case 'del-track':p.trackers=p.trackers.filter(x=>x.id!==id);p.updatedAt=Date.now();save();render();break;
+    case 'add-entry':{p.trackers.find(x=>x.id===id).entries.push({label:'第'+(p.progress.current||0)+(p.progress.unit||'章'),value:''});p.updatedAt=Date.now();save();render();break;}
+    case 'del-entry':{const tr=p.trackers.find(x=>x.id===id);tr.entries.splice(Number(t.dataset.ei),1);p.updatedAt=Date.now();save();render();break;}
+    case 'add-row':rowForm(p,null);break;
+    case 'edit-row':rowForm(p,p.rows.find(x=>x.id===id));break;
+    case 'save-row':{const g=n=>val('[name='+n+']');const base={no:g('no'),mood:g('mood'),inten:Number(g('inten'))||0,beat:g('beat')};
+      let data;
+      if(p.type==='novel')data={...base,title:g('title'),unit:g('unit'),main:g('main'),fact:g('fact'),emo:g('emo'),hook:g('hook'),words:g('words'),pay:false,dur:'',open:'',twist:'',end:''};
+      else data={...base,dur:g('dur'),open:g('open'),twist:g('twist'),end:g('end'),pay:g('pay')==='yes',title:'',unit:'',main:'',fact:'',emo:'',hook:'',words:''};
+      if(!data.no)return toast('编号必填');
+      if(id){Object.assign(p.rows.find(x=>x.id===id),data);}else{p.rows.push({id:uid(),...data});}
+      p.rows.sort((a,b)=>(parseInt(a.no)||0)-(parseInt(b.no)||0));
+      p.updatedAt=Date.now();save();closeModal();render();break;}
+    case 'del-row':p.rows=p.rows.filter(x=>x.id!==id);p.updatedAt=Date.now();save();render();break;
+    case 'add-world':worldForm(p,null);break;
+    case 'edit-world':worldForm(p,p.worldRules.find(x=>x.id===id));break;
+    case 'save-world':{const g=n=>val('[name='+n+']');const data={key:g('key'),rule:g('rule'),cost:g('cost'),src:g('src')};if(!data.key||!data.rule)return toast('键名和规则内容必填');
+      if(id){Object.assign(p.worldRules.find(x=>x.id===id),data);}else{p.worldRules.push({id:uid(),...data});}
+      p.updatedAt=Date.now();save();closeModal();render();break;}
+    case 'del-world':p.worldRules=p.worldRules.filter(x=>x.id!==id);p.updatedAt=Date.now();save();render();break;
+    case 'add-rel':relForm(p,null);break;
+    case 'edit-rel':relForm(p,p.relations.find(x=>x.id===id));break;
+    case 'save-rel':{const g=n=>val('[name='+n+']');const data={name:g('name'),pressure:g('pressure'),test:g('test'),temp:g('temp'),note:g('note')};if(!data.name)return toast('关系名必填');
+      if(id){Object.assign(p.relations.find(x=>x.id===id),data);}else{p.relations.push({id:uid(),...data});}
+      p.updatedAt=Date.now();save();closeModal();render();break;}
+    case 'del-rel':p.relations=p.relations.filter(x=>x.id!==id);p.updatedAt=Date.now();save();render();break;
+    case 'snap-save':{const note=prompt('给这份快照写个备注（可空）：','')||'';
+      const data={outline:p.outline,setting:p.setting,styleSample:p.styleSample,notes:p.notes,foreshadows:p.foreshadows,trackers:p.trackers,rows:p.rows,worldRules:p.worldRules,relations:p.relations,progress:p.progress,stage:p.stage,stageChecks:p.stageChecks};
+      p.snapshots.unshift({id:uid(),time:now(),note,data:JSON.stringify(data)});if(p.snapshots.length>10)p.snapshots.length=10;p.updatedAt=Date.now();save();render();toast('快照已保存');break;}
+    case 'snap-restore':{const s0=p.snapshots.find(x=>x.id===id);if(!s0)break;
+      if(!confirm('用这份快照（'+s0.time+'）覆盖当前的总纲/设定/伏笔/章纲/规则/关系等台账？此操作不可撤销。'))break;
+      Object.assign(p,JSON.parse(s0.data));p.updatedAt=Date.now();save();render();toast('已恢复快照');break;}
+    case 'snap-del':p.snapshots=p.snapshots.filter(x=>x.id!==id);p.updatedAt=Date.now();save();render();break;
+    case 'export-fore':download(p.name+'_伏笔台账_'+day()+'.md','# '+p.name+' 伏笔台账\n\n'+foreshadowMD(p),'text/markdown');break;
+    case 'export-rows':download(p.name+'_'+(p.type==='novel'?'章纲表':'分集表')+'_'+day()+'.md','# '+p.name+' '+(p.type==='novel'?'章纲':'分集')+'\n\n'+rowsMD(p),'text/markdown');break;
+    case 'role-open':roleModal(roleById(id));break;
+    case 'copy-sys':copyText(roleById(id).system);break;
+    case 'role-run':{closeModal();curPipe='__single';location.hash='#/review';render();$('#run-task').value='请基于项目现状，履行你的角色职责，给出一次完整的工作输出。';
+      run={plName:'单独·'+roleById(id).name,plId:null,steps:[{key:uid(),role:id,title:'单独调用',special:'',status:'待运行',output:'',tokens:0,ms:0}],task:val('#run-task'),target:'',invar:'',auth:'analyze',draft:'',ctx:{info:true},auto:state.settings.autoRun,cur:-1,relay:'',done:false,ac:null};
+      const el=$('#run-panel');if(el)el.innerHTML=renderRun();execNext();break;}
+    case 'temp-ov':break;
+    case 'test-conn':testConn();break;
+    case 'save-api':{
+      const url=val('#set-url'),key=val('#set-key'),model=val('#set-model');
+      if(!url)return toast('Base URL 不能为空');
+      state.settings.baseUrl=url.trim();
+      state.settings.apiKey=key.trim();
+      state.settings.model=(model||'deepseek-chat').trim();
+      save();render();
+      toast('已保存：所有未单独配置的角色都改用这套接口');break;}
+    case 'test-role-conn':{const cfg=resolveApi(id);
+      if(!cfg.apiKey)return toast('该角色没有专属 Key，且全局也未配置');
+      toast('测试中…');
+      testApi(cfg.baseUrl,cfg.apiKey,cfg.model,'『'+(roleById(id)?roleById(id).name:id)+'』');break;}
+    case 'export-all':download('创作工作台备份_'+day()+'.json',JSON.stringify(state,null,2));break;
+    case 'wipe':if(confirm('清空全部数据？若已连接数据文件夹，里面的「工作台数据.json」也会被覆盖。')){localStorage.removeItem(STORE_KEY);state=seedState();save();applyTheme();render();toast('已重置为示例数据');}break;
+  }
+});
+document.addEventListener('change',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const act=t.dataset.act,p=activeProject();
+  switch(act){
+    case 'proj-sel':state.activeProjectId=t.value||null;save();if(['board','review','ledger'].includes(location.hash.slice(2)))render();break;
+    case 'stage-check':{const st=(p.stageChecks[t.dataset.stage]=p.stageChecks[t.dataset.stage]||[]);st[Number(t.dataset.i)]=t.checked;p.updatedAt=Date.now();save();const stage=$('.stage.now');if(stage){const sts=stagesOf(p);const done=st.filter(Boolean).length;render();}break;}
+    case 'set-maxtok':state.settings.maxTokens=Number(t.value)||4000;save();break;
+    case 'set-temp':state.settings.temps[t.dataset.id]=Number(t.value);save();break;
+    case 'role-api':{const ovs=state.settings.roleOverrides=state.settings.roleOverrides||{};const ov=ovs[t.dataset.id]=ovs[t.dataset.id]||{};const v=t.value.trim();if(v)ov[t.dataset.f]=v;else delete ov[t.dataset.f];save();break;}
+    case 'temp-ov':state.settings.temps[t.dataset.id]=Number(t.value);save();toast('温度已保存');break;
+    case 'entry-edit':{const tr=p.trackers.find(x=>x.id===t.dataset.track);const en=tr.entries[Number(t.dataset.ei)];en[t.dataset.f]=t.value;p.updatedAt=Date.now();save();if(t.dataset.f==='value')render();break;}
+    case 'mat-edit':{p[t.dataset.f]=t.value;p.updatedAt=Date.now();save();break;}
+    case 'load-draft':{const d=p.drafts.find(x=>x.id===t.value);if(d){$('#run-draft').value=d.content;toast('已载入：'+d.title);}break;}
+    case 'import-all':break;
+  }
+});
+document.addEventListener('input',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const act=t.dataset.act;
+  if(act==='role-api'){
+    const rid=t.dataset.id,f=t.dataset.f;
+    const ovs=state.settings.roleOverrides=state.settings.roleOverrides||{};
+    const ov=ovs[rid]=ovs[rid]||{};
+    const v=t.value.trim();
+    if(v)ov[f]=v;else delete ov[f];
+    save();
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.matches('[data-act=import-all]')&&e.target.files[0]){
+    const f=e.target.files[0];const rd=new FileReader();
+    rd.onload=()=>{try{const s=JSON.parse(rd.result);if(!s.projects)throw 0;state=migrate(s);state.activeProjectId=state.projects[0]?state.projects[0].id:null;save();applyTheme();render();toast('导入成功');}catch(err){toast('文件格式不对');}};
+    rd.readAsText(f);
+  }
+});
+window.addEventListener('hashchange',render);
+render();
+restoreDataDir();
+</script>
+</body>
+</html>
